@@ -1,4 +1,3 @@
-
 var map = new ol.Map({
     target: 'map',
     renderer: 'canvas',
@@ -924,48 +923,94 @@ let measuring = false;
 
 
   /**
-  * format length output
+   * Converte coordenadas geograficas (SIRGAS 2000 / GRS80) para Plano UTM Fuso 24S (EPSG:31984)
+   * Meridiano Central: -39 graus | Fator de escala: 0.9996
+   */
+  function _latLonToUTM24S_q2w(lat, lon) {
+    var a = 6378137.0;
+    var f = 1 / 298.257222101;
+    var k0 = 0.9996;
+    var e2 = 2 * f - f * f;
+    var ep2 = e2 / (1 - e2);
+    var lon0 = -39.0;
+    var latRad = lat * Math.PI / 180;
+    var lonRad = lon * Math.PI / 180;
+    var lon0Rad = lon0 * Math.PI / 180;
+    var sinL = Math.sin(latRad), cosL = Math.cos(latRad), tanL = Math.tan(latRad);
+    var N = a / Math.sqrt(1 - e2 * sinL * sinL);
+    var T = tanL * tanL;
+    var C = ep2 * cosL * cosL;
+    var A = cosL * (lonRad - lon0Rad);
+    var M = a * (
+      (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * latRad -
+      (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * Math.sin(2 * latRad) +
+      (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * Math.sin(4 * latRad) -
+      (35 * e2 * e2 * e2 / 3072) * Math.sin(6 * latRad)
+    );
+    var easting = k0 * N * (
+      A + (1 - T + C) * Math.pow(A, 3) / 6 +
+      (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120
+    ) + 500000.0;
+    var northing = k0 * (
+      M + N * tanL * (
+        A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24 +
+        (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720
+      )
+    );
+    if (lat < 0) northing += 10000000.0;
+    return [easting, northing];
+  }
+
+  /**
+  * format length output (Plano UTM SIRGAS 2000 / Fuso 24S - EPSG:31984)
   * @param {ol.geom.LineString} line
   * @return {string}
   */
   var formatLength = function(line) {
-    var length;
     var coordinates = line.getCoordinates();
-    length = 0;
+    var length = 0;
     var sourceProj = map.getView().getProjection();
     for (var i = 0, ii = coordinates.length - 1; i < ii; ++i) {
-        var c1 = ol.proj.transform(coordinates[i], sourceProj, 'EPSG:4326');
-        var c2 = ol.proj.transform(coordinates[i + 1], sourceProj, 'EPSG:4326');
-        length += ol.sphere.getDistance(c1, c2);
-      }
-    var output;
-    if (length > 100) {
-      output = (Math.round(length / 1000 * 100) / 100) +
-          ' ' + 'km';
-    } else {
-      output = (Math.round(length * 100) / 100) +
-          ' ' + 'm';
+      var c1 = ol.proj.transform(coordinates[i], sourceProj, 'EPSG:4326');
+      var c2 = ol.proj.transform(coordinates[i + 1], sourceProj, 'EPSG:4326');
+      var u1 = _latLonToUTM24S_q2w(c1[1], c1[0]);
+      var u2 = _latLonToUTM24S_q2w(c2[1], c2[0]);
+      length += Math.hypot(u2[0] - u1[0], u2[1] - u1[1]);
     }
-    return output;
+    if (length >= 1000) {
+      return (length / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km';
+    }
+    return length.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   };
 
   /**
-  * Format area output.
+  * Format area output (Plano UTM SIRGAS 2000 / Fuso 24S - EPSG:31984)
   * @param {ol.geom.Polygon} polygon The polygon.
   * @return {string} Formatted area.
   */
-	var formatArea = function (polygon) {
-		var sourceProj = map.getView().getProjection();
-		var geom = polygon.clone().transform(sourceProj, 'EPSG:3857');
-		var area = Math.abs(ol.sphere.getArea(geom));
-		var output;
-		if (area > 1000000) {
-			output = Math.round((area / 1000000) * 1000) / 1000 + ' ' + 'km<sup>2</sup>';
-		} else {
-			output = Math.round(area * 100) / 100 + ' ' + 'm<sup>2</sup>';
-		}
-		return output.replace('.', ',');
-	};
+  var formatArea = function(polygon) {
+    var sourceProj = map.getView().getProjection();
+    var rings = polygon.getCoordinates();
+    var area = 0;
+    for (var r = 0; r < rings.length; r++) {
+      var pts = [];
+      for (var i = 0; i < rings[r].length; i++) {
+        var ll = ol.proj.transform(rings[r][i], sourceProj, 'EPSG:4326');
+        pts.push(_latLonToUTM24S_q2w(ll[1], ll[0]));
+      }
+      var soma = 0;
+      for (var j = 0; j < pts.length; j++) {
+        var k = (j + 1) % pts.length;
+        soma += pts[j][0] * pts[k][1] - pts[k][0] * pts[j][1];
+      }
+      var ringArea = Math.abs(soma) / 2.0;
+      area += (r === 0 ? ringArea : -ringArea);
+    }
+    area = Math.max(0, area);
+    var ha = area / 10000;
+    return area.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+      ' m<sup>2</sup> (' + ha.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' ha)';
+  };
 
   addInteraction();
 

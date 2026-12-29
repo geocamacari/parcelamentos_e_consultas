@@ -1,12 +1,13 @@
 /* ==========================================================================
    FERRAMENTAS CPP/SEDUR - CADASTRO DE ÁREAS (OPENLAYERS / QGIS2WEB)
-   Versão Completa Unificada:
+   Versão Completa Unificada (com Medição UTM 24S e Elipsoidal GRS80):
    1) Busca Multicamadas: Logradouros/CEP, Consultas Prévias, Condomínios e
       Loteamentos, Imóveis Rurais (CEFIR/SICAR/SIGEF) e Processos SIS-SEDUR
    2) Destaque em Amarelo Vivo (#facc15) com contorno escuro
    3) Captura de coordenadas por duplo clique (sem conflito com régua nativa)
    4) Ir para coordenada (DD, GMS, UTM 24S, WKT) ou link do Google Maps (POI)
-   5) Medição livre de distâncias e áreas (m² e hectares)
+   5) Medição de distâncias e áreas em Plano UTM 24S (EPSG:31984 - Memoriais)
+      e Elipsoidal GRS80 (SIRGAS 2000 - padrão QGIS)
    6) Transparência independente para Base Maps e Layers
    7) Desenho livre + Importação/Exportação KML e GeoJSON
    8) Painéis flutuantes e arrastáveis (mouse e toque)
@@ -46,7 +47,7 @@
       .olsedur-dock {
         bottom: 72px;
         left: 12px;
-        width: 315px;
+        width: 325px;
         max-width: calc(100vw - 24px);
         background: #ffffff;
         border: 2px solid #374151;
@@ -114,6 +115,15 @@
       .olsedur-select-opac {
         border-color: #2563eb;
         margin-top: 4px;
+      }
+      .olsedur-select-medir {
+        border-color: #ea580c;
+        background: #ffffff;
+        color: #7c2d12;
+        font-weight: bold;
+        font-size: 11px;
+        padding: 4px 6px;
+        margin-bottom: 6px;
       }
 
       .olsedur-btn {
@@ -211,6 +221,7 @@
         border-left: 3px solid #6d28d9;
         padding: 4px 6px;
         border-radius: 3px;
+        line-height: 1.4;
       }
       .olsedur-slider-group { margin-bottom: 8px; }
       .olsedur-slider-label {
@@ -297,10 +308,17 @@
     document.head.appendChild(styleEl);
 
     /* ----------------------------------------------------------------------
-       2. UTILITÁRIOS GERAIS, ARRASTE, PROCESSOS SIS-SEDUR E GEODESIA
+       2. UTILITÁRIOS GERAIS, ARRASTE, PROCESSOS SIS-SEDUR E GEODESIA (GRS80)
        ---------------------------------------------------------------------- */
     const mapProj = map.getView().getProjection();
     let maiorZIndex = 1605;
+
+    const GRS80_A = 6378137.0;
+    const GRS80_F = 1 / 298.257222101;
+    const GRS80_B = GRS80_A * (1 - GRS80_F);
+    const GRS80_E2 = 2 * GRS80_F - GRS80_F * GRS80_F;
+    const GRS80_E = Math.sqrt(GRS80_E2);
+    const GRS80_EP2 = GRS80_E2 / (1 - GRS80_E2);
 
     function normalizar(str) {
       if (str === null || str === undefined) return '';
@@ -419,8 +437,6 @@
       document.addEventListener('touchend', finalizar);
     }
 
-    /* Extrator e normalizador de números de processos SIS-SEDUR e variações
-       Ex.: 02755.22.09.393.2026 | 2755/2026 | 2755-2026 | 02755/2026 -> chave "2755/2026" */
     function extrairProcessosDoTexto(texto) {
       if (!texto) return { chaves: [], brutos: [] };
       const str = String(texto);
@@ -464,13 +480,12 @@
       return g + '° ' + String(m).padStart(2, '0') + "' " + s.toFixed(2).replace('.', ',') + '" ' + h;
     }
 
-    function latLonParaUTM(lat, lon) {
-      const a = 6378137.0;
-      const f = 1 / 298.257222101;
+    function latLonParaUTM(lat, lon, fusoFixo) {
+      const a = GRS80_A;
       const k0 = 0.9996;
-      const e2 = 2 * f - f * f;
-      const ep2 = e2 / (1 - e2);
-      const fuso = Math.floor((lon + 180) / 6) + 1;
+      const e2 = GRS80_E2;
+      const ep2 = GRS80_EP2;
+      const fuso = fusoFixo || (Math.floor((lon + 180) / 6) + 1);
       const lon0 = (fuso - 1) * 6 - 180 + 3;
       const latRad = lat * Math.PI / 180;
       const lonRad = lon * Math.PI / 180;
@@ -503,12 +518,11 @@
     }
 
     function utmParaLatLon(easting, northing, fusoNum, hemisferio) {
-      const a = 6378137.0;
-      const f = 1 / 298.257222101;
+      const a = GRS80_A;
       const k0 = 0.9996;
-      const e2 = 2 * f - f * f;
+      const e2 = GRS80_E2;
       const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
-      const ep2 = e2 / (1 - e2);
+      const ep2 = GRS80_EP2;
 
       const x = easting - 500000.0;
       const y = (hemisferio === 'N') ? northing : (northing - 10000000.0);
@@ -551,6 +565,157 @@
       };
     }
 
+    /* --- Cálculos Plano UTM 24S (EPSG:31984 - Memoriais / QGIS Plano) --- */
+    function calcularComprimentoUTM24S(coordsMapa) {
+      if (!coordsMapa || coordsMapa.length < 2) return 0;
+      let total = 0;
+      let prev = null;
+      for (let i = 0; i < coordsMapa.length; i++) {
+        const ll = ol.proj.toLonLat(coordsMapa[i], mapProj);
+        const utm = latLonParaUTM(ll[1], ll[0], 24);
+        if (prev) {
+          total += Math.hypot(utm.easting - prev.easting, utm.northing - prev.northing);
+        }
+        prev = utm;
+      }
+      return total;
+    }
+
+    function calcularAreaAnelUTM24S(ringCoordsMapa) {
+      if (!ringCoordsMapa || ringCoordsMapa.length < 3) return 0;
+      const pts = [];
+      for (let i = 0; i < ringCoordsMapa.length; i++) {
+        const ll = ol.proj.toLonLat(ringCoordsMapa[i], mapProj);
+        pts.push(latLonParaUTM(ll[1], ll[0], 24));
+      }
+      let soma = 0;
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        soma += pts[i].easting * pts[j].northing - pts[j].easting * pts[i].northing;
+      }
+      return Math.abs(soma) / 2.0;
+    }
+
+    function calcularAreaPolygonUTM24S(geom) {
+      const rings = geom.getCoordinates();
+      if (!rings || !rings.length) return 0;
+      let area = calcularAreaAnelUTM24S(rings[0]);
+      for (let r = 1; r < rings.length; r++) {
+        area -= calcularAreaAnelUTM24S(rings[r]);
+      }
+      return Math.max(0, area);
+    }
+
+    /* --- Cálculos Elipsoidais GRS80 (SIRGAS 2000 - Padrão QGIS Elipsoidal) --- */
+    function distanciaVincentyGRS80(lat1Deg, lon1Deg, lat2Deg, lon2Deg) {
+      const phi1 = lat1Deg * Math.PI / 180;
+      const phi2 = lat2Deg * Math.PI / 180;
+      const L = (lon2Deg - lon1Deg) * Math.PI / 180;
+
+      if (Math.abs(phi1 - phi2) < 1e-13 && Math.abs(L) < 1e-13) return 0;
+
+      const U1 = Math.atan((1 - GRS80_F) * Math.tan(phi1));
+      const U2 = Math.atan((1 - GRS80_F) * Math.tan(phi2));
+      const sinU1 = Math.sin(U1), cosU1 = Math.cos(U1);
+      const sinU2 = Math.sin(U2), cosU2 = Math.cos(U2);
+
+      let lambda = L;
+      let lambdaP;
+      let iter = 0;
+      let sinSigma, cosSigma, sigma, sinAlpha, cosSqAlpha, cos2SigmaM;
+
+      do {
+        const sinLambda = Math.sin(lambda);
+        const cosLambda = Math.cos(lambda);
+        sinSigma = Math.sqrt(
+          Math.pow(cosU2 * sinLambda, 2) +
+          Math.pow(cosU1 * sinU2 - sinU1 * cosU2 * cosLambda, 2)
+        );
+        if (sinSigma === 0) return 0;
+        cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
+        sigma = Math.atan2(sinSigma, cosSigma);
+        sinAlpha = cosU1 * cosU2 * sinLambda / sinSigma;
+        cosSqAlpha = 1 - sinAlpha * sinAlpha;
+        cos2SigmaM = (cosSqAlpha !== 0) ? (cosSigma - 2 * sinU1 * sinU2 / cosSqAlpha) : 0;
+        const C = (GRS80_F / 16) * cosSqAlpha * (4 + GRS80_F * (4 - 3 * cosSqAlpha));
+        lambdaP = lambda;
+        lambda = L + (1 - C) * GRS80_F * sinAlpha * (
+          sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM))
+        );
+      } while (Math.abs(lambda - lambdaP) > 1e-12 && ++iter < 100);
+
+      if (iter >= 100) {
+        return ol.sphere.getDistance([lon1Deg, lat1Deg], [lon2Deg, lat2Deg]);
+      }
+
+      const uSq = cosSqAlpha * (GRS80_A * GRS80_A - GRS80_B * GRS80_B) / (GRS80_B * GRS80_B);
+      const A = 1 + (uSq / 16384) * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
+      const B = (uSq / 1024) * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
+      const deltaSigma = B * sinSigma * (
+        cos2SigmaM + (B / 4) * (
+          cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) -
+          (B / 6) * cos2SigmaM * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)
+        )
+      );
+      return GRS80_B * A * (sigma - deltaSigma);
+    }
+
+    function calcularComprimentoElipsoidalGRS80(coordsMapa) {
+      if (!coordsMapa || coordsMapa.length < 2) return 0;
+      let total = 0;
+      let prev = null;
+      for (let i = 0; i < coordsMapa.length; i++) {
+        const ll = ol.proj.toLonLat(coordsMapa[i], mapProj);
+        if (prev) {
+          total += distanciaVincentyGRS80(prev[1], prev[0], ll[1], ll[0]);
+        }
+        prev = ll;
+      }
+      return total;
+    }
+
+    function qAutalicoGRS80(phiRad) {
+      const sinP = Math.sin(phiRad);
+      return (1 - GRS80_E2) * (
+        sinP / (1 - GRS80_E2 * sinP * sinP) -
+        (1 / (2 * GRS80_E)) * Math.log((1 - GRS80_E * sinP) / (1 + GRS80_E * sinP))
+      );
+    }
+
+    const QP_GRS80 = qAutalicoGRS80(Math.PI / 2);
+    const RQ_GRS80 = GRS80_A * Math.sqrt(QP_GRS80 / 2.0);
+
+    function calcularAreaAnelElipsoidalGRS80(ringCoordsMapa) {
+      if (!ringCoordsMapa || ringCoordsMapa.length < 3) return 0;
+      const pts = [];
+      for (let i = 0; i < ringCoordsMapa.length; i++) {
+        const ll = ol.proj.toLonLat(ringCoordsMapa[i], mapProj);
+        const lonRad = ll[0] * Math.PI / 180;
+        const latRad = ll[1] * Math.PI / 180;
+        const ratio = Math.max(-1, Math.min(1, qAutalicoGRS80(latRad) / QP_GRS80));
+        const beta = Math.asin(ratio);
+        pts.push([lonRad, beta]);
+      }
+      let soma = 0;
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        soma += (pts[j][0] - pts[i][0]) * (2 + Math.sin(pts[i][1]) + Math.sin(pts[j][1]));
+      }
+      return Math.abs(soma * RQ_GRS80 * RQ_GRS80 / 2.0);
+    }
+
+    function calcularAreaPolygonElipsoidalGRS80(geom) {
+      const rings = geom.getCoordinates();
+      if (!rings || !rings.length) return 0;
+      let area = calcularAreaAnelElipsoidalGRS80(rings[0]);
+      for (let r = 1; r < rings.length; r++) {
+        area -= calcularAreaAnelElipsoidalGRS80(rings[r]);
+      }
+      return Math.max(0, area);
+    }
+
     function parseNumeroFlexivel(str) {
       let s = String(str || '').trim().replace(/\s+/g, '');
       const temPonto = s.indexOf('.') !== -1;
@@ -573,7 +738,6 @@
       const bruto = String(textoBruto || '').trim();
       if (!bruto) return { erro: 'Digite ou cole uma coordenada ou link do Google Maps.' };
 
-      // 1) Aviso para links curtos (CORS impede redirecionamento direto no navegador)
       if (/https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i.test(bruto)) {
         return {
           erro: 'Link curto detectado. Abra o link no navegador e cole aqui a URL completa da barra de endereços (ou copie as coordenadas do pino).'
@@ -583,7 +747,6 @@
       let texto = bruto;
       try { texto = decodeURIComponent(bruto); } catch (e) {}
 
-      // 2) Links completos do Google Maps (prioridade: POI exato !3d...!4d..., depois query/place/@)
       if (/google\.[^\/]+\/maps|maps\.google\./i.test(texto) || /!3d-?\d+\.\d+!4d-?\d+\.\d+/.test(texto)) {
         let m = texto.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
         if (m) return { lat: parseFloat(m[1]), lon: parseFloat(m[2]), origem: 'Google Maps (POI)' };
@@ -600,7 +763,6 @@
         texto = texto.replace(/\+/g, ' ');
       }
 
-      // 3) WKT: POINT (lon lat) ou POINT (E N)
       const mWkt = texto.match(/point\s*(?:z|m|zm)?\s*\(\s*([+-]?\d+(?:[.,]\d+)?)\s+([+-]?\d+(?:[.,]\d+)?)/i);
       if (mWkt) {
         const x = parseNumeroFlexivel(mWkt[1]);
@@ -614,7 +776,6 @@
         }
       }
 
-      // 4) GMS (Graus, Minutos, Segundos) ou GMD (Graus e Minutos Decimais)
       const reGms = /([NSEWO])?\s*([+-]?\d{1,3})\s*[°º]\s*(\d{1,2}(?:[.,]\d+)?)\s*['′’]?\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|''))?\s*([NSEWO])?/gi;
       const gmsMatches = [];
       let mg;
@@ -640,7 +801,6 @@
         }
       }
 
-      // 5) UTM SIRGAS 2000 / WGS 84 (padrão Fuso 24S - EPSG:31984 se não especificado)
       let fusoNum = 24;
       let hemi = 'S';
       const mEpsg = texto.match(/319(7[89]|8[0-5])/);
@@ -680,7 +840,6 @@
         }
       }
 
-      // 6) Graus Decimais (DD): -12.700123, -38.321456 ou -12,700123; -38,321456
       const ddTokens = [];
       const reDd = /([NSEWO])?\s*([+-]?\d{1,3}(?:[.,]\d+)?)\s*([NSEWO])?/gi;
       let md;
@@ -706,28 +865,14 @@
       return { erro: 'Formato não reconhecido. Use Lat/Lon, GMS, UTM (Fuso 24S), WKT ou link completo do Google Maps.' };
     }
 
-    function calcularComprimentoGeodesico(geom) {
-      if (ol.sphere && typeof ol.sphere.getLength === 'function') {
-        return ol.sphere.getLength(geom, { projection: mapProj });
-      }
-      return geom.getLength ? geom.getLength() : 0;
-    }
-
-    function calcularAreaGeodesica(geom) {
-      if (ol.sphere && typeof ol.sphere.getArea === 'function') {
-        return ol.sphere.getArea(geom, { projection: mapProj });
-      }
-      return geom.getArea ? geom.getArea() : 0;
-    }
-
     function formatarDistancia(m) {
-      if (m >= 1000) return (m / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + ' km (' + m.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' m)';
-      return m.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' m';
+      if (m >= 1000) return (m / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' km (' + m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m)';
+      return m.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
     }
 
     function formatarArea(m2) {
       const ha = m2 / 10000;
-      return m2.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' m² (' + ha.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) + ' ha)';
+      return m2.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m² (' + ha.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' ha)';
     }
 
     /* ----------------------------------------------------------------------
@@ -805,7 +950,6 @@
     map.addLayer(lyrMedir);
     map.addLayer(lyrCoord);
 
-    /* Overlay popup compartilhado */
     const popupEl = document.createElement('div');
     popupEl.className = 'olsedur-popup';
     popupEl.style.display = 'none';
@@ -1324,10 +1468,15 @@
           </div>
         </div>
 
-        <!-- ABA 2: MEDIÇÃO LIVRE -->
+        <!-- ABA 2: MEDIÇÃO (PLANO UTM 24S - MEMORIAIS / ELIPSOIDAL GRS80 - QGIS) -->
         <div class="olsedur-pane olsedur-pane-medir" id="olsedur-pane-medir">
-          <div style="font-size:11px;color:#7c2d12;margin-bottom:5px;">Clique nos vértices e finalize com duplo clique:</div>
-          <div class="olsedur-grid-3">
+          <div style="font-size:11px;color:#7c2d12;margin-bottom:4px;">Padrão da etiqueta no mapa (SIRGAS 2000):</div>
+          <select class="olsedur-select olsedur-select-medir" id="olsedur-medir-metodo">
+            <option value="utm">Plano UTM 24S / EPSG:31984 (Memoriais)</option>
+            <option value="elip">Elipsoidal GRS80 (Padrão QGIS)</option>
+          </select>
+          <div style="font-size:10.5px;color:#7c2d12;margin-bottom:5px;">Clique nos vértices e finalize com duplo clique:</div>
+          <div class="olsedur-grid-3" style="margin-top:0;">
             <button type="button" class="olsedur-btn olsedur-btn-orange" id="olsedur-medir-dist">Distância</button>
             <button type="button" class="olsedur-btn olsedur-btn-yellow" id="olsedur-medir-area">Área</button>
             <button type="button" class="olsedur-btn olsedur-btn-red" id="olsedur-medir-clear">Limpar</button>
@@ -1594,13 +1743,51 @@
     });
 
     /* ----------------------------------------------------------------------
-       9. MEDIÇÃO LIVRE DE DISTÂNCIAS E ÁREAS
+       9. MEDIÇÃO DE DISTÂNCIAS E ÁREAS (PLANO UTM 24S + ELIPSOIDAL GRS80)
        ---------------------------------------------------------------------- */
+    const selMedirMetodo = boxDock.querySelector('#olsedur-medir-metodo');
     const btnMedDist = boxDock.querySelector('#olsedur-medir-dist');
     const btnMedArea = boxDock.querySelector('#olsedur-medir-area');
     const btnMedClear = boxDock.querySelector('#olsedur-medir-clear');
     const medirOut = boxDock.querySelector('#olsedur-medir-out');
     const etiquetasMedicao = [];
+
+    function montarHtmlResultadoMedicao(tipo, g, finalizado) {
+      const prefixo = finalizado ? 'Medição concluída' : 'Medindo';
+      if (tipo === 'Polygon') {
+        const areaUtm = calcularAreaPolygonUTM24S(g);
+        const perimUtm = calcularComprimentoUTM24S(g.getCoordinates()[0]);
+        const areaElip = calcularAreaPolygonElipsoidalGRS80(g);
+        const perimElip = calcularComprimentoElipsoidalGRS80(g.getCoordinates()[0]);
+        return {
+          html:
+            '<b>' + prefixo + ' — Plano UTM 24S (EPSG:31984):</b><br>' +
+            'Área: ' + formatarArea(areaUtm) + '<br>' +
+            'Perímetro: ' + formatarDistancia(perimUtm) +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #fdba74;color:#4b5563;">' +
+            '<b>Elipsoidal GRS80 (QGIS):</b><br>' +
+            'Área: ' + formatarArea(areaElip) + '<br>' +
+            'Perímetro: ' + formatarDistancia(perimElip) +
+            '</div>',
+          tagUtm: 'UTM 24S: ' + formatarArea(areaUtm) + ' | Perím: ' + formatarDistancia(perimUtm),
+          tagElip: 'GRS80: ' + formatarArea(areaElip) + ' | Perím: ' + formatarDistancia(perimElip)
+        };
+      } else {
+        const coords = g.getCoordinates();
+        const distUtm = calcularComprimentoUTM24S(coords);
+        const distElip = calcularComprimentoElipsoidalGRS80(coords);
+        return {
+          html:
+            '<b>' + prefixo + ' — Plano UTM 24S (EPSG:31984):</b><br>' +
+            'Distância: ' + formatarDistancia(distUtm) +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #fdba74;color:#4b5563;">' +
+            '<b>Elipsoidal GRS80 (QGIS):</b> ' + formatarDistancia(distElip) +
+            '</div>',
+          tagUtm: 'UTM 24S: ' + formatarDistancia(distUtm),
+          tagElip: 'GRS80: ' + formatarDistancia(distElip)
+        };
+      }
+    }
 
     function iniciarMedicao(tipo, btn) {
       const jaAtivo = btn.classList.contains('olsedur-btn-active');
@@ -1620,15 +1807,8 @@
       interacaoAtiva.on('drawstart', function (evt) {
         const geom = evt.feature.getGeometry();
         listenerGeom = geom.on('change', function (e) {
-          const g = e.target;
-          if (tipo === 'Polygon') {
-            const area = calcularAreaGeodesica(g);
-            const perim = calcularComprimentoGeodesico(new ol.geom.LineString(g.getCoordinates()[0]));
-            medirOut.innerHTML = '<b>Área:</b> ' + formatarArea(area) + '<br><b>Perímetro:</b> ' + formatarDistancia(perim);
-          } else {
-            const dist = calcularComprimentoGeodesico(g);
-            medirOut.innerHTML = '<b>Distância:</b> ' + formatarDistancia(dist);
-          }
+          const res = montarHtmlResultadoMedicao(tipo, e.target, false);
+          medirOut.innerHTML = res.html;
           medirOut.style.display = 'block';
         });
       });
@@ -1638,19 +1818,13 @@
           ol.Observable.unByKey(listenerGeom);
         }
         const g = evt.feature.getGeometry();
-        let textoTag = '';
-        let posTag = null;
+        const res = montarHtmlResultadoMedicao(tipo, g, true);
+        const usarElip = selMedirMetodo.value === 'elip';
+        const textoTag = usarElip ? res.tagElip : res.tagUtm;
 
-        if (tipo === 'Polygon') {
-          const area = calcularAreaGeodesica(g);
-          const perim = calcularComprimentoGeodesico(new ol.geom.LineString(g.getCoordinates()[0]));
-          textoTag = formatarArea(area) + ' | Perím: ' + formatarDistancia(perim);
-          posTag = g.getInteriorPoint ? g.getInteriorPoint().getCoordinates() : ol.extent.getCenter(g.getExtent());
-        } else {
-          const dist = calcularComprimentoGeodesico(g);
-          textoTag = formatarDistancia(dist);
-          posTag = g.getLastCoordinate();
-        }
+        const posTag = (tipo === 'Polygon')
+          ? (g.getInteriorPoint ? g.getInteriorPoint().getCoordinates() : ol.extent.getCenter(g.getExtent()))
+          : g.getLastCoordinate();
 
         const tagEl = document.createElement('div');
         tagEl.className = 'olsedur-measure-tag';
@@ -1664,7 +1838,7 @@
         map.addOverlay(ov);
         etiquetasMedicao.push(ov);
 
-        medirOut.innerHTML = '<b>Medição concluída:</b> ' + textoTag;
+        medirOut.innerHTML = res.html;
         medirOut.style.display = 'block';
       });
     }
