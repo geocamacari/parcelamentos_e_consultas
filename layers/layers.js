@@ -1,705 +1,1053 @@
 var wms_layers = [];
 
+/* ==========================================================================
+   1. MAPAS BASE (GOOGLE HÍBRIDO PADRÃO + PLANEJAMENTO URBANO + ORTOFOTOS GEOMAIS)
+   ========================================================================== */
+var GEOMAIS_WMS_URL = 'https://geomais.camacari.ba.gov.br/geoserver/gm_camacari/wms';
 
-        var lyr_WazeWorld_0 = new ol.layer.Tile({
-            'title': 'Waze (World)',
-            'opacity': 1.000000,
-            
-            
-            source: new ol.source.XYZ({
-            attributions: ' ',
-                url: 'https://worldtiles3.waze.com/tiles/{z}/{x}/{y}.png'
-            })
-        });
-
-        var lyr_OSMStandard_1 = new ol.layer.Tile({
-            'title': 'OSM Standard',
-            'opacity': 1.000000,
-            
-            
-            source: new ol.source.XYZ({
-            attributions: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
-                url: 'http://tile.openstreetmap.org/{z}/{x}/{y}.png'
-            })
-        });
-
-        var lyr_EsriImagery_2 = new ol.layer.Tile({
-            'title': 'Esri Imagery',
-            'opacity': 0.500000,
-            
-            
-            source: new ol.source.XYZ({
-            attributions: ' ',
-                url: 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-            })
-        });
-
-        var lyr_GoogleSatellite_3 = new ol.layer.Tile({
-            'title': 'Google Satellite',
-            'opacity': 0.500000,
-            
-            
-            source: new ol.source.XYZ({
-            attributions: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
-                url: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'
-            })
-        });
-
-        var lyr_GoogleTrafficonline_4 = new ol.layer.Tile({
-            'title': 'Google Traffic online',
-            'opacity': 1.000000,
-            
-maxResolution:140.0223307613098,
-
-            minResolution:0.28004466152261964,
-
-            source: new ol.source.XYZ({
-            attributions: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
-                url: 'https://mt1.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}'
-            })
-        });
-
-        var lyr_GoogleLabels_5 = new ol.layer.Tile({
-            'title': 'Google Labels',
-            'opacity': 1.000000,
-            
-maxResolution:140.0223307613098,
-
-            minResolution:0.14002233076130982,
-
-            source: new ol.source.XYZ({
-            attributions: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
-                url: 'https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}'
-            })
-        });
-
-        var lyr_EsriBoundariesandPlaces_6 = new ol.layer.Tile({
-            'title': 'Esri Boundaries and Places',
-            'opacity': 1.000000,
-            
-            
-            source: new ol.source.XYZ({
-            attributions: ' ',
-                url: 'http://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
-            })
-        });
-var format_LogradourosHierarquizao_7 = new ol.format.GeoJSON();
-var features_LogradourosHierarquizao_7 = format_LogradourosHierarquizao_7.readFeatures(json_LogradourosHierarquizao_7, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LogradourosHierarquizao_7 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_GoogleHybrid = new ol.layer.Tile({
+  title: 'Google Híbrido',
+  type: 'base',
+  baseCat: 'Satélite e Ortofotos',
+  visible: true,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Map data © Google',
+    url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    maxZoom: 21,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_LogradourosHierarquizao_7.addFeatures(features_LogradourosHierarquizao_7);
-var lyr_LogradourosHierarquizao_7 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LogradourosHierarquizao_7,
-maxResolution:11.201786460904787,
- minResolution:0.14002233076130982,
 
-                style: style_LogradourosHierarquizao_7,
-                popuplayertitle: 'Logradouros Hierarquização',
-                interactive: true,
-    title: 'Logradouros Hierarquização<br />\
-    <img src="styles/legend/LogradourosHierarquizao_7_0.png" /> Rodovias / Vias Expressas<br />\
-    <img src="styles/legend/LogradourosHierarquizao_7_1.png" /> Sist. Viário Urb. Principal (Arteriais)<br />\
-    <img src="styles/legend/LogradourosHierarquizao_7_2.png" /> Sist. Viário Urb. Complementar (Coletoras)<br />\
-    <img src="styles/legend/LogradourosHierarquizao_7_3.png" /> Outras vias urbanas (Vias Locais)<br />\
-    <img src="styles/legend/LogradourosHierarquizao_7_4.png" /> Estradas e vias rurais<br />' });
-var format_Bairros_EnderecamentopsPDDUS2023_8 = new ol.format.GeoJSON();
-var features_Bairros_EnderecamentopsPDDUS2023_8 = format_Bairros_EnderecamentopsPDDUS2023_8.readFeatures(json_Bairros_EnderecamentopsPDDUS2023_8, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Bairros_EnderecamentopsPDDUS2023_8 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_GoogleSatellite_3 = new ol.layer.Tile({
+  title: 'Google Satélite',
+  type: 'base',
+  baseCat: 'Satélite e Ortofotos',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Map data © Google',
+    url: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+    maxZoom: 21,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_Bairros_EnderecamentopsPDDUS2023_8.addFeatures(features_Bairros_EnderecamentopsPDDUS2023_8);
-var lyr_Bairros_EnderecamentopsPDDUS2023_8 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Bairros_EnderecamentopsPDDUS2023_8, 
-                style: style_Bairros_EnderecamentopsPDDUS2023_8,
-                popuplayertitle: 'Bairros_Enderecamento pós PDDU-S 2023',
-                interactive: true,
-    title: 'Bairros_Enderecamento pós PDDU-S 2023<br />\
-    <img src="styles/legend/Bairros_EnderecamentopsPDDUS2023_8_0.png" /> A Definir<br />\
-    <img src="styles/legend/Bairros_EnderecamentopsPDDUS2023_8_1.png" /> Vigente<br />\
-    <img src="styles/legend/Bairros_EnderecamentopsPDDUS2023_8_2.png" /> <br />' });
-var format_RiosPerenesSEIBa25k_9 = new ol.format.GeoJSON();
-var features_RiosPerenesSEIBa25k_9 = format_RiosPerenesSEIBa25k_9.readFeatures(json_RiosPerenesSEIBa25k_9, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_RiosPerenesSEIBa25k_9 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_RiosPerenesSEIBa25k_9.addFeatures(features_RiosPerenesSEIBa25k_9);
-var lyr_RiosPerenesSEIBa25k_9 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_RiosPerenesSEIBa25k_9,
-maxResolution:28.00446615226196,
- minResolution:0.28004466152261964,
 
-                style: style_RiosPerenesSEIBa25k_9,
-                popuplayertitle: 'Rios Perenes (SEI-Ba, 25k)',
-                interactive: true,
-                title: '<img src="styles/legend/RiosPerenesSEIBa25k_9.png" /> Rios Perenes (SEI-Ba, 25k)'
-            });
-var format_reasmidasVeredasConder2010_10 = new ol.format.GeoJSON();
-var features_reasmidasVeredasConder2010_10 = format_reasmidasVeredasConder2010_10.readFeatures(json_reasmidasVeredasConder2010_10, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_reasmidasVeredasConder2010_10 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_EsriImagery = new ol.layer.Tile({
+  title: 'Esri World Imagery (Satélite)',
+  type: 'base',
+  baseCat: 'Satélite e Ortofotos',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Tiles © Esri — World Imagery',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_reasmidasVeredasConder2010_10.addFeatures(features_reasmidasVeredasConder2010_10);
-var lyr_reasmidasVeredasConder2010_10 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_reasmidasVeredasConder2010_10,
-maxResolution:28.00446615226196,
- minResolution:0.28004466152261964,
 
-                style: style_reasmidasVeredasConder2010_10,
-                popuplayertitle: 'Áreas Úmidas/Veredas (Conder 2010)',
-                interactive: false,
-                title: '<img src="styles/legend/reasmidasVeredasConder2010_10.png" /> Áreas Úmidas/Veredas (Conder 2010)'
-            });
-var format_Trecho_Massa_DaguaConder2010_11 = new ol.format.GeoJSON();
-var features_Trecho_Massa_DaguaConder2010_11 = format_Trecho_Massa_DaguaConder2010_11.readFeatures(json_Trecho_Massa_DaguaConder2010_11, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Trecho_Massa_DaguaConder2010_11 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_Ortofoto2017_GeoMais = new ol.layer.Tile({
+  title: 'Ortofoto 1 (2017) — GeoMais WMS',
+  type: 'base',
+  baseCat: 'Satélite e Ortofotos',
+  ortofotoTag: '2017',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.TileWMS({
+    url: GEOMAIS_WMS_URL,
+    params: {
+      'LAYERS': 'gm_camacari:ortofoto_2017',
+      'TILED': true,
+      'FORMAT': 'image/jpeg',
+      'VERSION': '1.1.1'
+    },
+    serverType: 'geoserver',
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_Trecho_Massa_DaguaConder2010_11.addFeatures(features_Trecho_Massa_DaguaConder2010_11);
-var lyr_Trecho_Massa_DaguaConder2010_11 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Trecho_Massa_DaguaConder2010_11,
-maxResolution:140.0223307613098,
- minResolution:0.28004466152261964,
 
-                style: style_Trecho_Massa_DaguaConder2010_11,
-                popuplayertitle: 'Trecho_Massa_Dagua (Conder 2010)',
-                interactive: true,
-                title: '<img src="styles/legend/Trecho_Massa_DaguaConder2010_11.png" /> Trecho_Massa_Dagua (Conder 2010)'
-            });
-var format_Massa_DaguaConder2010_12 = new ol.format.GeoJSON();
-var features_Massa_DaguaConder2010_12 = format_Massa_DaguaConder2010_12.readFeatures(json_Massa_DaguaConder2010_12, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Massa_DaguaConder2010_12 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_Ortofoto2022_GeoMais = new ol.layer.Tile({
+  title: 'Ortofoto 2 (2022) — GeoMais WMS',
+  type: 'base',
+  baseCat: 'Satélite e Ortofotos',
+  ortofotoTag: '2022',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.TileWMS({
+    url: GEOMAIS_WMS_URL,
+    params: {
+      'LAYERS': 'gm_camacari:ortofoto_2022',
+      'TILED': true,
+      'FORMAT': 'image/jpeg',
+      'VERSION': '1.1.1'
+    },
+    serverType: 'geoserver',
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_Massa_DaguaConder2010_12.addFeatures(features_Massa_DaguaConder2010_12);
-var lyr_Massa_DaguaConder2010_12 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Massa_DaguaConder2010_12,
-maxResolution:140.0223307613098,
- minResolution:0.28004466152261964,
 
-                style: style_Massa_DaguaConder2010_12,
-                popuplayertitle: 'Massa_Dagua (Conder 2010)',
-                interactive: true,
-                title: '<img src="styles/legend/Massa_DaguaConder2010_12.png" /> Massa_Dagua (Conder 2010)'
-            });
-var format_LoteamentoseCondominiosAgo2026_13 = new ol.format.GeoJSON();
-var features_LoteamentoseCondominiosAgo2026_13 = format_LoteamentoseCondominiosAgo2026_13.readFeatures(json_LoteamentoseCondominiosAgo2026_13, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LoteamentoseCondominiosAgo2026_13 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_OSMStandard_2 = new ol.layer.Tile({
+  title: 'OpenStreetMap (Urbano)',
+  type: 'base',
+  baseCat: 'Planejamento Urbano e Viário',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: '© OpenStreetMap contributors',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_LoteamentoseCondominiosAgo2026_13.addFeatures(features_LoteamentoseCondominiosAgo2026_13);
-var lyr_LoteamentoseCondominiosAgo2026_13 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LoteamentoseCondominiosAgo2026_13,
-maxResolution:21.003349614196473,
- minResolution:0.28004466152261964,
 
-                style: style_LoteamentoseCondominiosAgo2026_13,
-                popuplayertitle: 'Loteamentos e Condominios (Ago./2026)',
-                interactive: true,
-    title: 'Loteamentos e Condominios (Ago./2026)<br />\
-    <img src="styles/legend/LoteamentoseCondominiosAgo2026_13_0.png" /> loteamento<br />\
-    <img src="styles/legend/LoteamentoseCondominiosAgo2026_13_1.png" /> outros<br />' });
-var format_ImveisCEFIRINEMAAgo2026_14 = new ol.format.GeoJSON();
-var features_ImveisCEFIRINEMAAgo2026_14 = format_ImveisCEFIRINEMAAgo2026_14.readFeatures(json_ImveisCEFIRINEMAAgo2026_14, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_ImveisCEFIRINEMAAgo2026_14 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_EsriStreetMap = new ol.layer.Tile({
+  title: 'Esri World Street Map',
+  type: 'base',
+  baseCat: 'Planejamento Urbano e Viário',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Tiles © Esri',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_ImveisCEFIRINEMAAgo2026_14.addFeatures(features_ImveisCEFIRINEMAAgo2026_14);
-var lyr_ImveisCEFIRINEMAAgo2026_14 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_ImveisCEFIRINEMAAgo2026_14,
-maxResolution:42.00669922839295,
- minResolution:0.28004466152261964,
 
-                style: style_ImveisCEFIRINEMAAgo2026_14,
-                popuplayertitle: 'Imóveis CEFIR INEMA (Ago./2026)',
-                interactive: true,
-                title: '<img src="styles/legend/ImveisCEFIRINEMAAgo2026_14.png" /> Imóveis CEFIR INEMA (Ago./2026)'
-            });
-var format_ImveisSICARLimitesAgo2026_15 = new ol.format.GeoJSON();
-var features_ImveisSICARLimitesAgo2026_15 = format_ImveisSICARLimitesAgo2026_15.readFeatures(json_ImveisSICARLimitesAgo2026_15, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_ImveisSICARLimitesAgo2026_15 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_GoogleTraffic = new ol.layer.Tile({
+  title: 'Google Trânsito (Traffic)',
+  type: 'base',
+  baseCat: 'Planejamento Urbano e Viário',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Map data © Google',
+    url: 'https://mt1.google.com/vt/lyrs=m,traffic&x={x}&y={y}&z={z}',
+    maxZoom: 20,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_ImveisSICARLimitesAgo2026_15.addFeatures(features_ImveisSICARLimitesAgo2026_15);
-var lyr_ImveisSICARLimitesAgo2026_15 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_ImveisSICARLimitesAgo2026_15,
-maxResolution:28.00446615226196,
- minResolution:0.28004466152261964,
 
-                style: style_ImveisSICARLimitesAgo2026_15,
-                popuplayertitle: 'Imóveis SICAR Limites (Ago./2026)',
-                interactive: true,
-                title: '<img src="styles/legend/ImveisSICARLimitesAgo2026_15.png" /> Imóveis SICAR Limites (Ago./2026)'
-            });
-var format_ImveisSigefParticularINCRAAgo2026_16 = new ol.format.GeoJSON();
-var features_ImveisSigefParticularINCRAAgo2026_16 = format_ImveisSigefParticularINCRAAgo2026_16.readFeatures(json_ImveisSigefParticularINCRAAgo2026_16, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_ImveisSigefParticularINCRAAgo2026_16 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_WazeWorld_1 = new ol.layer.Tile({
+  title: 'Waze (Sistema Viário)',
+  type: 'base',
+  baseCat: 'Planejamento Urbano e Viário',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Waze',
+    url: 'https://worldtiles3.waze.com/tiles/{z}/{x}/{y}.png',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_ImveisSigefParticularINCRAAgo2026_16.addFeatures(features_ImveisSigefParticularINCRAAgo2026_16);
-var lyr_ImveisSigefParticularINCRAAgo2026_16 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_ImveisSigefParticularINCRAAgo2026_16,
-maxResolution:28.00446615226196,
- minResolution:0.28004466152261964,
 
-                style: style_ImveisSigefParticularINCRAAgo2026_16,
-                popuplayertitle: 'Imóveis Sigef Particular INCRA (Ago./2026)',
-                interactive: true,
-                title: '<img src="styles/legend/ImveisSigefParticularINCRAAgo2026_16.png" /> Imóveis Sigef Particular INCRA (Ago./2026)'
-            });
-var format_OutrosEquipInstitucionaiseComerciais2025_17 = new ol.format.GeoJSON();
-var features_OutrosEquipInstitucionaiseComerciais2025_17 = format_OutrosEquipInstitucionaiseComerciais2025_17.readFeatures(json_OutrosEquipInstitucionaiseComerciais2025_17, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_OutrosEquipInstitucionaiseComerciais2025_17 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_GoogleTerrain = new ol.layer.Tile({
+  title: 'Google Terreno (Relevo)',
+  type: 'base',
+  baseCat: 'Topografia e Relevo',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Map data © Google',
+    url: 'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',
+    maxZoom: 20,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_OutrosEquipInstitucionaiseComerciais2025_17.addFeatures(features_OutrosEquipInstitucionaiseComerciais2025_17);
-var lyr_OutrosEquipInstitucionaiseComerciais2025_17 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_OutrosEquipInstitucionaiseComerciais2025_17,
-maxResolution:7.00111653806549,
- minResolution:0.28004466152261964,
 
-                style: style_OutrosEquipInstitucionaiseComerciais2025_17,
-                popuplayertitle: 'Outros Equip. Institucionais e Comerciais (2025)',
-                interactive: true,
-                title: '<img src="styles/legend/OutrosEquipInstitucionaiseComerciais2025_17.png" /> Outros Equip. Institucionais e Comerciais (2025)'
-            });
-var format_EquipPubEsportejan23_18 = new ol.format.GeoJSON();
-var features_EquipPubEsportejan23_18 = format_EquipPubEsportejan23_18.readFeatures(json_EquipPubEsportejan23_18, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipPubEsportejan23_18 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_OpenTopoMap_0 = new ol.layer.Tile({
+  title: 'OpenTopoMap (Curvas de Nível)',
+  type: 'base',
+  baseCat: 'Topografia e Relevo',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: '© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)',
+    url: 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+    maxZoom: 17,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_EquipPubEsportejan23_18.addFeatures(features_EquipPubEsportejan23_18);
-var lyr_EquipPubEsportejan23_18 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipPubEsportejan23_18,
-maxResolution:7.00111653806549,
- minResolution:0.28004466152261964,
 
-                style: style_EquipPubEsportejan23_18,
-                popuplayertitle: 'Equip. Pub. Esporte (jan/23)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipPubEsportejan23_18.png" /> Equip. Pub. Esporte (jan/23)'
-            });
-var format_EquipPubPraasParquesoutrosjan23_19 = new ol.format.GeoJSON();
-var features_EquipPubPraasParquesoutrosjan23_19 = format_EquipPubPraasParquesoutrosjan23_19.readFeatures(json_EquipPubPraasParquesoutrosjan23_19, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipPubPraasParquesoutrosjan23_19 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_EsriTopoMap = new ol.layer.Tile({
+  title: 'Esri World Topographic Map',
+  type: 'base',
+  baseCat: 'Topografia e Relevo',
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Tiles © Esri',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_EquipPubPraasParquesoutrosjan23_19.addFeatures(features_EquipPubPraasParquesoutrosjan23_19);
-var lyr_EquipPubPraasParquesoutrosjan23_19 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipPubPraasParquesoutrosjan23_19,
-maxResolution:7.00111653806549,
- minResolution:0.28004466152261964,
 
-                style: style_EquipPubPraasParquesoutrosjan23_19,
-                popuplayertitle: 'Equip. Pub. Praças/Parques/outros (jan/23)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipPubPraasParquesoutrosjan23_19.png" /> Equip. Pub. Praças/Parques/outros (jan/23)'
-            });
-var format_EquipPubCulturaisout21_20 = new ol.format.GeoJSON();
-var features_EquipPubCulturaisout21_20 = format_EquipPubCulturaisout21_20.readFeatures(json_EquipPubCulturaisout21_20, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipPubCulturaisout21_20 = new ol.source.Vector({
-    attributions: ' ',
+/* Rótulos sobrepostos opcionais (para combinar com satélite/ortofotos) */
+var lyr_EsriBoundariesandPlaces_4 = new ol.layer.Tile({
+  title: 'Esri Boundaries and Places (Rótulos)',
+  isLabelOverlay: true,
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Esri',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_EquipPubCulturaisout21_20.addFeatures(features_EquipPubCulturaisout21_20);
-var lyr_EquipPubCulturaisout21_20 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipPubCulturaisout21_20,
-maxResolution:7.00111653806549,
- minResolution:0.28004466152261964,
 
-                style: style_EquipPubCulturaisout21_20,
-                popuplayertitle: 'Equip. Pub. Culturais (out/21)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipPubCulturaisout21_20.png" /> Equip. Pub. Culturais (out/21)'
-            });
-var format_EquipPubAssistSocialout23_21 = new ol.format.GeoJSON();
-var features_EquipPubAssistSocialout23_21 = format_EquipPubAssistSocialout23_21.readFeatures(json_EquipPubAssistSocialout23_21, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipPubAssistSocialout23_21 = new ol.source.Vector({
-    attributions: ' ',
+var lyr_GoogleLabels_5 = new ol.layer.Tile({
+  title: 'Google Labels (Rótulos de Vias)',
+  isLabelOverlay: true,
+  visible: false,
+  opacity: 1.0,
+  source: new ol.source.XYZ({
+    attributions: 'Google',
+    url: 'https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}',
+    maxZoom: 21,
+    crossOrigin: 'anonymous'
+  })
 });
-jsonSource_EquipPubAssistSocialout23_21.addFeatures(features_EquipPubAssistSocialout23_21);
-var lyr_EquipPubAssistSocialout23_21 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipPubAssistSocialout23_21,
-maxResolution:7.00111653806549,
- minResolution:0.28004466152261964,
 
-                style: style_EquipPubAssistSocialout23_21,
-                popuplayertitle: 'Equip. Pub. Assist Social (out/23)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipPubAssistSocialout23_21.png" /> Equip. Pub. Assist Social (out/23)'
-            });
-var format_EquipEducaoout23_22 = new ol.format.GeoJSON();
-var features_EquipEducaoout23_22 = format_EquipEducaoout23_22.readFeatures(json_EquipEducaoout23_22, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipEducaoout23_22 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_EquipEducaoout23_22.addFeatures(features_EquipEducaoout23_22);
-var lyr_EquipEducaoout23_22 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipEducaoout23_22,
-maxResolution:14.00223307613098,
- minResolution:0.28004466152261964,
+/* ==========================================================================
+   2. FUNÇÃO AUXILIAR PARA MONTAR AS CAMADAS VETORIAIS
+   ========================================================================== */
+function criarCamadaVetorial(cfg) {
+  var fmt = new ol.format.GeoJSON();
+  var src = new ol.source.Vector({ attributions: ' ' });
+  if (cfg.json) {
+    var feats = fmt.readFeatures(cfg.json, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+    src.addFeatures(feats);
+  }
 
-                style: style_EquipEducaoout23_22,
-                popuplayertitle: 'Equip. Educação (out/23)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipEducaoout23_22.png" /> Equip. Educação (out/23)'
-            });
-var format_EquipPubSaudeSESAU25_23 = new ol.format.GeoJSON();
-var features_EquipPubSaudeSESAU25_23 = format_EquipPubSaudeSESAU25_23.readFeatures(json_EquipPubSaudeSESAU25_23, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EquipPubSaudeSESAU25_23 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_EquipPubSaudeSESAU25_23.addFeatures(features_EquipPubSaudeSESAU25_23);
-var lyr_EquipPubSaudeSESAU25_23 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EquipPubSaudeSESAU25_23,
-maxResolution:14.00223307613098,
- minResolution:0.28004466152261964,
+  var opts = {
+    declutter: false,
+    source: src,
+    style: cfg.style,
+    popuplayertitle: cfg.popupTitle,
+    interactive: cfg.interactive !== false,
+    title: cfg.title,
+    visible: !!cfg.visible
+  };
+  if (typeof cfg.maxResolution === 'number') opts.maxResolution = cfg.maxResolution;
+  if (typeof cfg.minResolution === 'number') opts.minResolution = cfg.minResolution;
 
-                style: style_EquipPubSaudeSESAU25_23,
-                popuplayertitle: 'Equip. Pub. Saude (SESAU/25)',
-                interactive: true,
-                title: '<img src="styles/legend/EquipPubSaudeSESAU25_23.png" /> Equip. Pub. Saude (SESAU/25)'
-            });
-var format_Poligonais_ConsultasPreviasNov2026_24 = new ol.format.GeoJSON();
-var features_Poligonais_ConsultasPreviasNov2026_24 = format_Poligonais_ConsultasPreviasNov2026_24.readFeatures(json_Poligonais_ConsultasPreviasNov2026_24, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Poligonais_ConsultasPreviasNov2026_24 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_Poligonais_ConsultasPreviasNov2026_24.addFeatures(features_Poligonais_ConsultasPreviasNov2026_24);
-var lyr_Poligonais_ConsultasPreviasNov2026_24 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Poligonais_ConsultasPreviasNov2026_24,
-maxResolution:14.00223307613098,
- minResolution:0.28004466152261964,
+  var lyr = new ol.layer.Vector(opts);
+  if (cfg.aliases) lyr.set('fieldAliases', cfg.aliases);
+  if (cfg.images) lyr.set('fieldImages', cfg.images);
+  if (cfg.labels) lyr.set('fieldLabels', cfg.labels);
+  return lyr;
+}
 
-                style: style_Poligonais_ConsultasPreviasNov2026_24,
-                popuplayertitle: 'Poligonais_Consultas Previas (Nov./2026)',
-                interactive: true,
-                title: '<img src="styles/legend/Poligonais_ConsultasPreviasNov2026_24.png" /> Poligonais_Consultas Previas (Nov./2026)'
-            });
-var format_PraasdePedgiorodestaduais_25 = new ol.format.GeoJSON();
-var features_PraasdePedgiorodestaduais_25 = format_PraasdePedgiorodestaduais_25.readFeatures(json_PraasdePedgiorodestaduais_25, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_PraasdePedgiorodestaduais_25 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_PraasdePedgiorodestaduais_25.addFeatures(features_PraasdePedgiorodestaduais_25);
-var lyr_PraasdePedgiorodestaduais_25 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_PraasdePedgiorodestaduais_25,
-maxResolution:56.00893230452392,
- minResolution:0.28004466152261964,
+function gerarMeta(campos, ocultos) {
+  var aliases = {}, images = {}, labels = {};
+  var setOcultos = ocultos || [];
+  campos.forEach(function (c) {
+    aliases[c] = c;
+    images[c] = 'TextEdit';
+    labels[c] = setOcultos.indexOf(c) !== -1 ? 'hidden field' : 'inline label - visible with data';
+  });
+  return { aliases: aliases, images: images, labels: labels };
+}
 
-                style: style_PraasdePedgiorodestaduais_25,
-                popuplayertitle: 'Praças de Pedágio (rod. estaduais)',
-                interactive: true,
-                title: '<img src="styles/legend/PraasdePedgiorodestaduais_25.png" /> Praças de Pedágio (rod. estaduais)'
-            });
-var format_LogradourosOficializadoseouCepeados_26 = new ol.format.GeoJSON();
-var features_LogradourosOficializadoseouCepeados_26 = format_LogradourosOficializadoseouCepeados_26.readFeatures(json_LogradourosOficializadoseouCepeados_26, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LogradourosOficializadoseouCepeados_26 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_LogradourosOficializadoseouCepeados_26.addFeatures(features_LogradourosOficializadoseouCepeados_26);
-var lyr_LogradourosOficializadoseouCepeados_26 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LogradourosOficializadoseouCepeados_26,
-maxResolution:11.201786460904787,
- minResolution:0.14002233076130982,
+/* Estilos nativos para as 4 novas camadas de Outros Temas de Interesse */
+function style_ImveisCEFIRINEMAAgo2026_16() {
+  return new ol.style.Style({
+    stroke: new ol.style.Stroke({ color: '#15803d', width: 1.8 }),
+    fill: new ol.style.Fill({ color: 'rgba(34, 197, 94, 0.22)' })
+  });
+}
 
-                style: style_LogradourosOficializadoseouCepeados_26,
-                popuplayertitle: 'Logradouros Oficializados e/ou Cepeados',
-                interactive: true,
-                title: '<img src="styles/legend/LogradourosOficializadoseouCepeados_26.png" /> Logradouros Oficializados e/ou Cepeados'
-            });
-var format_LinhaFrreaFCA_27 = new ol.format.GeoJSON();
-var features_LinhaFrreaFCA_27 = format_LinhaFrreaFCA_27.readFeatures(json_LinhaFrreaFCA_27, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LinhaFrreaFCA_27 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_LinhaFrreaFCA_27.addFeatures(features_LinhaFrreaFCA_27);
-var lyr_LinhaFrreaFCA_27 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LinhaFrreaFCA_27,
-maxResolution:70.0111653806549,
- minResolution:0.28004466152261964,
+function style_ImveisSICARLimitesAgo2026_17() {
+  return new ol.style.Style({
+    stroke: new ol.style.Stroke({ color: '#b45309', width: 1.8, lineDash: [6, 3] }),
+    fill: new ol.style.Fill({ color: 'rgba(245, 158, 11, 0.20)' })
+  });
+}
 
-                style: style_LinhaFrreaFCA_27,
-                popuplayertitle: 'Linha Férrea (FCA)',
-                interactive: true,
-                title: '<img src="styles/legend/LinhaFrreaFCA_27.png" /> Linha Férrea (FCA)'
-            });
-var format_EixosRodEstSEINFRABa2021_28 = new ol.format.GeoJSON();
-var features_EixosRodEstSEINFRABa2021_28 = format_EixosRodEstSEINFRABa2021_28.readFeatures(json_EixosRodEstSEINFRABa2021_28, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_EixosRodEstSEINFRABa2021_28 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_EixosRodEstSEINFRABa2021_28.addFeatures(features_EixosRodEstSEINFRABa2021_28);
-var lyr_EixosRodEstSEINFRABa2021_28 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_EixosRodEstSEINFRABa2021_28,
-maxResolution:140.0223307613098,
- minResolution:0.28004466152261964,
+function style_ImveisSigefParticularINCRAAgo2026_18() {
+  return new ol.style.Style({
+    stroke: new ol.style.Stroke({ color: '#7c3aed', width: 1.8 }),
+    fill: new ol.style.Fill({ color: 'rgba(139, 92, 246, 0.20)' })
+  });
+}
 
-                style: style_EixosRodEstSEINFRABa2021_28,
-                popuplayertitle: 'Eixos Rod. Est. (SEINFRA-Ba/2021)',
-                interactive: true,
-                title: '<img src="styles/legend/EixosRodEstSEINFRABa2021_28.png" /> Eixos Rod. Est. (SEINFRA-Ba/2021)'
-            });
-var format_PassarelasemRodovias_29 = new ol.format.GeoJSON();
-var features_PassarelasemRodovias_29 = format_PassarelasemRodovias_29.readFeatures(json_PassarelasemRodovias_29, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_PassarelasemRodovias_29 = new ol.source.Vector({
-    attributions: ' ',
-});
-jsonSource_PassarelasemRodovias_29.addFeatures(features_PassarelasemRodovias_29);
-var lyr_PassarelasemRodovias_29 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_PassarelasemRodovias_29,
-maxResolution:42.00669922839295,
- minResolution:0.28004466152261964,
+function style_PontosdeRefernciadiversosCPP2023_32(feature, resolution) {
+  var rotulo = '';
+  if (resolution < 15 && feature && feature.get('nome')) {
+    rotulo = String(feature.get('nome'));
+  }
+  return new ol.style.Style({
+    image: new ol.style.Circle({
+      radius: 5.5,
+      fill: new ol.style.Fill({ color: '#dc2626' }),
+      stroke: new ol.style.Stroke({ color: '#ffffff', width: 1.8 })
+    }),
+    text: rotulo ? new ol.style.Text({
+      text: rotulo,
+      font: '600 11px sans-serif',
+      offsetY: -12,
+      fill: new ol.style.Fill({ color: '#111827' }),
+      stroke: new ol.style.Stroke({ color: '#ffffff', width: 3 })
+    }) : undefined
+  });
+}
 
-                style: style_PassarelasemRodovias_29,
-                popuplayertitle: 'Passarelas em Rodovias',
-                interactive: true,
-                title: '<img src="styles/legend/PassarelasemRodovias_29.png" /> Passarelas em Rodovias'
-            });
-var format_Paradasdenibusemrodovias2022_30 = new ol.format.GeoJSON();
-var features_Paradasdenibusemrodovias2022_30 = format_Paradasdenibusemrodovias2022_30.readFeatures(json_Paradasdenibusemrodovias2022_30, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Paradasdenibusemrodovias2022_30 = new ol.source.Vector({
-    attributions: ' ',
+/* ==========================================================================
+   3. CAMADAS VETORIAIS (SOMENTE LIMITES RMS ATIVADA POR PADRÃO)
+   ========================================================================== */
+var m6 = gerarMeta(['Name','descriptio','timestamp','begin','end']);
+var lyr_LinhsEmissrioCETREL2021_6 = criarCamadaVetorial({
+  json: json_LinhsEmissrioCETREL2021_6, style: style_LinhsEmissrioCETREL2021_6,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Linhas Emissário CETREL (2021)',
+  title: '<img src="styles/legend/LinhsEmissrioCETREL2021_6.png" /> Linhas Emissário CETREL (2021)',
+  visible: false, aliases: m6.aliases, images: m6.images, labels: m6.labels
 });
-jsonSource_Paradasdenibusemrodovias2022_30.addFeatures(features_Paradasdenibusemrodovias2022_30);
-var lyr_Paradasdenibusemrodovias2022_30 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Paradasdenibusemrodovias2022_30,
-maxResolution:21.003349614196473,
- minResolution:0.28004466152261964,
 
-                style: style_Paradasdenibusemrodovias2022_30,
-                popuplayertitle: 'Paradas de ônibus em rodovias (2022)',
-                interactive: true,
-                title: '<img src="styles/legend/Paradasdenibusemrodovias2022_30.png" /> Paradas de ônibus em rodovias (2022)'
-            });
-var format_Localidadesdiversas2023_31 = new ol.format.GeoJSON();
-var features_Localidadesdiversas2023_31 = format_Localidadesdiversas2023_31.readFeatures(json_Localidadesdiversas2023_31, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Localidadesdiversas2023_31 = new ol.source.Vector({
-    attributions: ' ',
+var m7 = gerarMeta(['id_bem','identifica','co_iphan','no_logrado','ds_naturez','ds_classif','ds_tipo_be','sintese_be','dt_cadastr']);
+var lyr_StiosarqueolgicosIPHAN_7 = criarCamadaVetorial({
+  json: json_StiosarqueolgicosIPHAN_7, style: style_StiosarqueolgicosIPHAN_7,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Sítios Arqueológicos (IPHAN)',
+  title: '<img src="styles/legend/StiosarqueolgicosIPHAN_7.png" /> Sítios Arqueológicos (IPHAN)',
+  visible: false, aliases: m7.aliases, images: m7.images, labels: m7.labels
 });
-jsonSource_Localidadesdiversas2023_31.addFeatures(features_Localidadesdiversas2023_31);
-cluster_Localidadesdiversas2023_31 = new ol.source.Cluster({
-  distance: 30,
-  source: jsonSource_Localidadesdiversas2023_31
-});
-var lyr_Localidadesdiversas2023_31 = new ol.layer.Vector({
-                declutter: false,
-                source:cluster_Localidadesdiversas2023_31,
-maxResolution:21.003349614196473,
- minResolution:0.5600893230452393,
 
-                style: style_Localidadesdiversas2023_31,
-                popuplayertitle: 'Localidades diversas (2023)',
-                interactive: true,
-                title: '<img src="styles/legend/Localidadesdiversas2023_31.png" /> Localidades diversas (2023)'
-            });
-var format_Bairros_Enderecamento_2022_CNEFE_32 = new ol.format.GeoJSON();
-var features_Bairros_Enderecamento_2022_CNEFE_32 = format_Bairros_Enderecamento_2022_CNEFE_32.readFeatures(json_Bairros_Enderecamento_2022_CNEFE_32, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_Bairros_Enderecamento_2022_CNEFE_32 = new ol.source.Vector({
-    attributions: ' ',
+var m8 = gerarMeta(['id','nome','descriçã','observacao','link','fonte','org.']);
+var lyr_AerodrmoscadastradosCOMAER2024_8 = criarCamadaVetorial({
+  json: json_AerodrmoscadastradosCOMAER2024_8, style: style_AerodrmoscadastradosCOMAER2024_8,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Aeródromos Cadastrados (COMAER/2024)',
+  title: '<img src="styles/legend/AerodrmoscadastradosCOMAER2024_8.png" /> Aeródromos Cadastrados (COMAER/2024)',
+  visible: false, aliases: m8.aliases, images: m8.images, labels: m8.labels
 });
-jsonSource_Bairros_Enderecamento_2022_CNEFE_32.addFeatures(features_Bairros_Enderecamento_2022_CNEFE_32);
-var lyr_Bairros_Enderecamento_2022_CNEFE_32 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_Bairros_Enderecamento_2022_CNEFE_32,
-maxResolution:84.0133984567859,
- minResolution:1.4002233076130983,
 
-                style: style_Bairros_Enderecamento_2022_CNEFE_32,
-                popuplayertitle: 'Bairros_Enderecamento_2022_CNEFE',
-                interactive: true,
-                title: '<img src="styles/legend/Bairros_Enderecamento_2022_CNEFE_32.png" /> Bairros_Enderecamento_2022_CNEFE'
-            });
-var format_DistritosMunicipais2020_33 = new ol.format.GeoJSON();
-var features_DistritosMunicipais2020_33 = format_DistritosMunicipais2020_33.readFeatures(json_DistritosMunicipais2020_33, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_DistritosMunicipais2020_33 = new ol.source.Vector({
-    attributions: ' ',
+var m10 = gerarMeta(['Id','CODIGO','Origem','area_km2','area_Ha','perimetro','LINK_1','LINK_2','SDE_Bahia']);
+var lyr_PICPoligonaldeampliacaoSDEBAHIA_10 = criarCamadaVetorial({
+  json: json_PICPoligonaldeampliacaoSDEBAHIA_10, style: style_PICPoligonaldeampliacaoSDEBAHIA_10,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'PIC - Poligonal de Ampliação (SDE/BA)',
+  title: '<img src="styles/legend/PICPoligonaldeampliacaoSDEBAHIA_10.png" /> PIC - Poligonal de Ampliação (SDE/BA)',
+  visible: false, aliases: m10.aliases, images: m10.images, labels: m10.labels
 });
-jsonSource_DistritosMunicipais2020_33.addFeatures(features_DistritosMunicipais2020_33);
-var lyr_DistritosMunicipais2020_33 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_DistritosMunicipais2020_33,
-maxResolution:140.0223307613098,
- minResolution:2.8004466152261966,
 
-                style: style_DistritosMunicipais2020_33,
-                popuplayertitle: 'Distritos Municipais (2020)',
-                interactive: true,
-                title: '<img src="styles/legend/DistritosMunicipais2020_33.png" /> Distritos Municipais (2020)'
-            });
-var format_LimitesMunicipais2020_34 = new ol.format.GeoJSON();
-var features_LimitesMunicipais2020_34 = format_LimitesMunicipais2020_34.readFeatures(json_LimitesMunicipais2020_34, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LimitesMunicipais2020_34 = new ol.source.Vector({
-    attributions: ' ',
+var m11 = gerarMeta(['Layer','Sit_Legal','area_km2','area_Ha','perimetro','link','link2']);
+var lyr_COPEC_poligonaloperacionalantigaSUDICBa_11 = criarCamadaVetorial({
+  json: json_COPEC_poligonaloperacionalantigaSUDICBa_11, style: style_COPEC_poligonaloperacionalantigaSUDICBa_11,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'COPEC - Poligonal Operacional (Antiga SUDIC-BA)',
+  title: '<img src="styles/legend/COPEC_poligonaloperacionalantigaSUDICBa_11.png" /> COPEC - Poligonal Operacional (Antiga SUDIC-BA)',
+  visible: false, aliases: m11.aliases, images: m11.images, labels: m11.labels
 });
-jsonSource_LimitesMunicipais2020_34.addFeatures(features_LimitesMunicipais2020_34);
-var lyr_LimitesMunicipais2020_34 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LimitesMunicipais2020_34,
-maxResolution:140.0223307613098,
- minResolution:28.00446615226196,
 
-                style: style_LimitesMunicipais2020_34,
-                popuplayertitle: 'Limites Municipais (2020)',
-                interactive: true,
-                title: '<img src="styles/legend/LimitesMunicipais2020_34.png" /> Limites Municipais (2020)'
-            });
-var format_LimitesMunicpiosRMS2020_35 = new ol.format.GeoJSON();
-var features_LimitesMunicpiosRMS2020_35 = format_LimitesMunicpiosRMS2020_35.readFeatures(json_LimitesMunicpiosRMS2020_35, 
-            {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'});
-var jsonSource_LimitesMunicpiosRMS2020_35 = new ol.source.Vector({
-    attributions: ' ',
+var m12 = gerarMeta(['nome','area_Ha','perimetro','link','link_2','tipo','perfil','area_m2']);
+var lyr_OutrasreasIndustriaisEstadual_12 = criarCamadaVetorial({
+  json: json_OutrasreasIndustriaisEstadual_12, style: style_OutrasreasIndustriaisEstadual_12,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Outras Áreas Industriais (Estadual)',
+  title: '<img src="styles/legend/OutrasreasIndustriaisEstadual_12.png" /> Outras Áreas Industriais (Estadual)',
+  visible: false, aliases: m12.aliases, images: m12.images, labels: m12.labels
 });
-jsonSource_LimitesMunicpiosRMS2020_35.addFeatures(features_LimitesMunicpiosRMS2020_35);
-var lyr_LimitesMunicpiosRMS2020_35 = new ol.layer.Vector({
-                declutter: false,
-                source:jsonSource_LimitesMunicpiosRMS2020_35, 
-                style: style_LimitesMunicpiosRMS2020_35,
-                popuplayertitle: 'Limites Municípios/RMS (2020)',
-                interactive: true,
-                title: '<img src="styles/legend/LimitesMunicpiosRMS2020_35.png" /> Limites Municípios/RMS (2020)'
-            });
 
-lyr_WazeWorld_0.setVisible(false);lyr_OSMStandard_1.setVisible(true);lyr_EsriImagery_2.setVisible(false);lyr_GoogleSatellite_3.setVisible(true);lyr_GoogleTrafficonline_4.setVisible(false);lyr_GoogleLabels_5.setVisible(false);lyr_EsriBoundariesandPlaces_6.setVisible(true);lyr_LogradourosHierarquizao_7.setVisible(false);lyr_Bairros_EnderecamentopsPDDUS2023_8.setVisible(false);lyr_RiosPerenesSEIBa25k_9.setVisible(false);lyr_reasmidasVeredasConder2010_10.setVisible(false);lyr_Trecho_Massa_DaguaConder2010_11.setVisible(true);lyr_Massa_DaguaConder2010_12.setVisible(true);lyr_LoteamentoseCondominiosAgo2026_13.setVisible(false);lyr_ImveisCEFIRINEMAAgo2026_14.setVisible(false);lyr_ImveisSICARLimitesAgo2026_15.setVisible(false);lyr_ImveisSigefParticularINCRAAgo2026_16.setVisible(false);lyr_OutrosEquipInstitucionaiseComerciais2025_17.setVisible(false);lyr_EquipPubEsportejan23_18.setVisible(false);lyr_EquipPubPraasParquesoutrosjan23_19.setVisible(false);lyr_EquipPubCulturaisout21_20.setVisible(false);lyr_EquipPubAssistSocialout23_21.setVisible(false);lyr_EquipEducaoout23_22.setVisible(false);lyr_EquipPubSaudeSESAU25_23.setVisible(false);lyr_Poligonais_ConsultasPreviasNov2026_24.setVisible(false);lyr_PraasdePedgiorodestaduais_25.setVisible(true);lyr_LogradourosOficializadoseouCepeados_26.setVisible(true);lyr_LinhaFrreaFCA_27.setVisible(true);lyr_EixosRodEstSEINFRABa2021_28.setVisible(false);lyr_PassarelasemRodovias_29.setVisible(true);lyr_Paradasdenibusemrodovias2022_30.setVisible(true);lyr_Localidadesdiversas2023_31.setVisible(true);lyr_Bairros_Enderecamento_2022_CNEFE_32.setVisible(false);lyr_DistritosMunicipais2020_33.setVisible(false);lyr_LimitesMunicipais2020_34.setVisible(false);lyr_LimitesMunicpiosRMS2020_35.setVisible(true);
-var layersList = [lyr_WazeWorld_0,lyr_OSMStandard_1,lyr_EsriImagery_2,lyr_GoogleSatellite_3,lyr_GoogleTrafficonline_4,lyr_GoogleLabels_5,lyr_EsriBoundariesandPlaces_6,lyr_LogradourosHierarquizao_7,lyr_Bairros_EnderecamentopsPDDUS2023_8,lyr_RiosPerenesSEIBa25k_9,lyr_reasmidasVeredasConder2010_10,lyr_Trecho_Massa_DaguaConder2010_11,lyr_Massa_DaguaConder2010_12,lyr_LoteamentoseCondominiosAgo2026_13,lyr_ImveisCEFIRINEMAAgo2026_14,lyr_ImveisSICARLimitesAgo2026_15,lyr_ImveisSigefParticularINCRAAgo2026_16,lyr_OutrosEquipInstitucionaiseComerciais2025_17,lyr_EquipPubEsportejan23_18,lyr_EquipPubPraasParquesoutrosjan23_19,lyr_EquipPubCulturaisout21_20,lyr_EquipPubAssistSocialout23_21,lyr_EquipEducaoout23_22,lyr_EquipPubSaudeSESAU25_23,lyr_Poligonais_ConsultasPreviasNov2026_24,lyr_PraasdePedgiorodestaduais_25,lyr_LogradourosOficializadoseouCepeados_26,lyr_LinhaFrreaFCA_27,lyr_EixosRodEstSEINFRABa2021_28,lyr_PassarelasemRodovias_29,lyr_Paradasdenibusemrodovias2022_30,lyr_Localidadesdiversas2023_31,lyr_Bairros_Enderecamento_2022_CNEFE_32,lyr_DistritosMunicipais2020_33,lyr_LimitesMunicipais2020_34,lyr_LimitesMunicpiosRMS2020_35];
-lyr_LogradourosHierarquizao_7.set('fieldAliases', {'id': 'id', 'codlog_': 'codlog_', 'logradour_': 'logradour_', 'parcelame_': 'parcelame_', 'bairro_': 'bairro_', 'distrito_': 'distrito_', 'cep_': 'cep_', 'obs_1': 'obs_1', 'obs_2': 'obs_2', 'webmap': 'webmap', 'class.2': 'class.2', 'compriment': 'compriment', 'MAPA': 'MAPA', });
-lyr_Bairros_EnderecamentopsPDDUS2023_8.set('fieldAliases', {'id': 'id', 'nm_bairro': 'nm_bairro', 'cod_bairro': 'cod_bairro', 'distrito': 'distrito', 'situação': 'situação', 'bairros': 'bairros', 'rotulos': 'rotulos', 'CNEFE_22': 'CNEFE_22', 'Hab_Dom': 'Hab_Dom', 'Est_Pop_22': 'Est_Pop_22', 'area_Ha': 'area_Ha', 'area_Km2': 'area_Km2', 'Perim_Km': 'Perim_Km', 'Dens_Ha': 'Dens_Ha', 'Dens_Km2': 'Dens_Km2', 'STATUS': 'STATUS', });
-lyr_RiosPerenesSEIBa25k_9.set('fieldAliases', {'Id': 'Id', 'nome': 'nome', 'regime': 'regime', });
-lyr_reasmidasVeredasConder2010_10.set('fieldAliases', {'Id': 'Id', 'Descricao': 'Descricao', 'Coef__Defl': 'Coef__Defl', 'Categorias': 'Categorias', 'AREA': 'AREA', });
-lyr_Trecho_Massa_DaguaConder2010_11.set('fieldAliases', {'FID_HID_Tr': 'FID_HID_Tr', 'nome': 'nome', 'geometriaA': 'geometriaA', 'regime': 'regime', 'nomeAbrev': 'nomeAbrev', 'ID_Trecho_': 'ID_Trecho_', 'tipoTrecho': 'tipoTrecho', 'salinidade': 'salinidade', 'FID_Articu': 'FID_Articu', 'OBJECTID_1': 'OBJECTID_1', 'MI': 'MI', 'Escala': 'Escala', 'Nome_Carta': 'Nome_Carta', 'Ano_Aquisi': 'Ano_Aquisi', 'Shape_Leng': 'Shape_Leng', 'BLOCO': 'BLOCO', 'Equidistan': 'Equidistan', 'Ano_Aqui_1': 'Ano_Aqui_1', 'Shape_Le_1': 'Shape_Le_1', 'Shape_Ar_1': 'Shape_Ar_1', 'SHAPE_Le_2': 'SHAPE_Le_2', 'SHAPE_Area': 'SHAPE_Area', });
-lyr_Massa_DaguaConder2010_12.set('fieldAliases', {'FID_HID_Ma': 'FID_HID_Ma', 'nome': 'nome', 'geometriaA': 'geometriaA', 'regime': 'regime', 'nomeAbrev': 'nomeAbrev', 'tipoMassaD': 'tipoMassaD', 'salinidade': 'salinidade', 'FID_Articu': 'FID_Articu', 'OBJECTID_1': 'OBJECTID_1', 'MI': 'MI', 'Escala': 'Escala', 'Nome_Carta': 'Nome_Carta', 'Ano_Aquisi': 'Ano_Aquisi', 'Shape_Leng': 'Shape_Leng', 'BLOCO': 'BLOCO', 'Equidistan': 'Equidistan', 'Ano_Aqui_1': 'Ano_Aqui_1', 'Shape_Le_1': 'Shape_Le_1', 'Shape_Ar_1': 'Shape_Ar_1', 'Shape_Le_2': 'Shape_Le_2', 'Shape_Area': 'Shape_Area', });
-lyr_LoteamentoseCondominiosAgo2026_13.set('fieldAliases', {'id': 'id', 'nome': 'nome', 'base': 'base', 'distrito': 'distrito', 'obs.': 'obs.', 'organizac_': 'organizac_', 'cep_situac': 'cep_situac', 'tipo': 'tipo', 'MAPAS': 'MAPAS', 'perímetro': 'perímetro', 'área_m²': 'área_m²', });
-lyr_ImveisCEFIRINEMAAgo2026_14.set('fieldAliases', {'IDE_IMOVEL': 'IDE_IMOVEL', 'DENOMINACA': 'DENOMINACA', 'AREA_REGIS': 'AREA_REGIS', 'QTD_MODFIS': 'QTD_MODFIS', 'MUNICIPIO': 'MUNICIPIO', 'STATUS': 'STATUS', 'NUMERO_CAR': 'NUMERO_CAR', 'area_m2': 'area_m2', 'area_Ha': 'area_Ha', });
-lyr_ImveisSICARLimitesAgo2026_15.set('fieldAliases', {'cod_tema': 'cod_tema', 'nom_tema': 'nom_tema', 'cod_imovel': 'cod_imovel', 'mod_fiscal': 'mod_fiscal', 'num_area': 'num_area', 'ind_status': 'ind_status', 'ind_tipo': 'ind_tipo', 'des_condic': 'des_condic', 'municipio': 'municipio', 'cod_estado': 'cod_estado', 'dat_criaca': 'dat_criaca', 'dat_atuali': 'dat_atuali', 'perímetro': 'perímetro', 'área_m²': 'área_m²', 'área_Km²': 'área_Km²', 'area_KM2': 'area_KM2', });
-lyr_ImveisSigefParticularINCRAAgo2026_16.set('fieldAliases', {'parcela_co': 'parcela_co', 'rt': 'rt', 'art': 'art', 'situacao_i': 'situacao_i', 'codigo_imo': 'codigo_imo', 'data_submi': 'data_submi', 'data_aprov': 'data_aprov', 'status': 'status', 'nome_area': 'nome_area', 'registro_m': 'registro_m', 'registro_d': 'registro_d', 'municipio_': 'municipio_', 'uf_id': 'uf_id', 'area_KM2': 'area_KM2', 'area_m2': 'area_m2', });
-lyr_OutrosEquipInstitucionaiseComerciais2025_17.set('fieldAliases', {'id': 'id', 'nome': 'nome', 'tipo': 'tipo', 'setor': 'setor', 'bairro': 'bairro', 'distrito': 'distrito', 'situação': 'situação', 'gestão': 'gestão', 'observaç�': 'observaç�', 'fonte': 'fonte', 'revisão': 'revisão', });
-lyr_EquipPubEsportejan23_18.set('fieldAliases', {'id': 'id', 'name': 'name', 'layer': 'layer', 'bairro': 'bairro', 'fonte': 'fonte', 'distrito': 'distrito', 'obs': 'obs', 'revisão': 'revisão', 'org.': 'org.', 'Macrozona': 'Macrozona', });
-lyr_EquipPubPraasParquesoutrosjan23_19.set('fieldAliases', {'id': 'id', 'name': 'name', 'bairro': 'bairro', 'fonte': 'fonte', 'layer_': 'layer_', 'distrito': 'distrito', 'observaç�': 'observaç�', 'revisão': 'revisão', 'estrutura': 'estrutura', 'org.': 'org.', 'Macrozona': 'Macrozona', });
-lyr_EquipPubCulturaisout21_20.set('fieldAliases', {'id': 'id', 'uso': 'uso', 'tipo': 'tipo', 'fonte': 'fonte', 'origem': 'origem', 'bairro': 'bairro', 'distrito': 'distrito', 'observaç�': 'observaç�', 'turno': 'turno', 'endereço': 'endereço', 'capacidade': 'capacidade', 'gestão': 'gestão', 'equipament': 'equipament', 'org.': 'org.', });
-lyr_EquipPubAssistSocialout23_21.set('fieldAliases', {'id': 'id', 'unidade': 'unidade', 'local': 'local', 'contato': 'contato', 'obs.': 'obs.', 'tipo': 'tipo', 'bairro': 'bairro', 'distrito': 'distrito', 'org.': 'org.', 'Abrangenci': 'Abrangenci', 'link': 'link', });
-lyr_EquipEducaoout23_22.set('fieldAliases', {'id': 'id', 'tipo': 'tipo', 'cod_inep': 'cod_inep', 'nome_compl': 'nome_compl', 'distrito': 'distrito', 'numero': 'numero', 'bairro': 'bairro', 'nome_anter': 'nome_anter', 'salas': 'salas', 'endereco': 'endereco', 'turmas_exi': 'turmas_exi', 'gestão': 'gestão', 'org.': 'org.', 'LINK': 'LINK', 'Obs.': 'Obs.', });
-lyr_EquipPubSaudeSESAU25_23.set('fieldAliases', {'Name': 'Name', 'descriptio': 'descriptio', 'Instalacao': 'Instalacao', 'fonte': 'fonte', 'bairro': 'bairro', 'distrito': 'distrito', 'gestao': 'gestao', 'Org.': 'Org.', });
-lyr_Poligonais_ConsultasPreviasNov2026_24.set('fieldAliases', {'id': 'id', 'processo': 'processo', 'interessad': 'interessad', 'area_Ha': 'area_Ha', 'area_m2': 'area_m2', 'STATUS': 'STATUS', 'BAIRRO': 'BAIRRO', 'Compatibil': 'Compatibil', 'perímetro': 'perímetro', 'perímetro_elip_m': 'perímetro_elip_m', 'área_elip_m²': 'área_elip_m²', });
-lyr_PraasdePedgiorodestaduais_25.set('fieldAliases', {'id': 'id', 'nome': 'nome', 'tipo': 'tipo', 'bairro': 'bairro', 'distrito': 'distrito', 'base': 'base', 'fonte': 'fonte', });
-lyr_LogradourosOficializadoseouCepeados_26.set('fieldAliases', {'id': 'id', 'codlog_': 'codlog_', 'logradour_': 'logradour_', 'parcelame_': 'parcelame_', 'bairro_': 'bairro_', 'distrito_': 'distrito_', 'cep_': 'cep_', 'obs_1': 'obs_1', 'obs_2': 'obs_2', 'webmap': 'webmap', 'class.2': 'class.2', 'compriment': 'compriment', 'MAPA': 'MAPA', });
-lyr_LinhaFrreaFCA_27.set('fieldAliases', {'id': 'id', 'nome': 'nome', 'nomeabrev': 'nomeabrev', 'geometriaa': 'geometriaa', 'codtrechof': 'codtrechof', 'posicaorel': 'posicaorel', 'tipotrecho': 'tipotrecho', 'bitola': 'bitola', 'eletrifica': 'eletrifica', 'nrlinhas': 'nrlinhas', 'emarruamen': 'emarruamen', 'jurisdicao': 'jurisdicao', 'administra': 'administra', 'concession': 'concession', 'operaciona': 'operaciona', 'situacaofi': 'situacaofi', 'cargasupor': 'cargasupor', });
-lyr_EixosRodEstSEINFRABa2021_28.set('fieldAliases', {'Name': 'Name', 'fid': 'fid', 'Codigo SRE': 'Codigo SRE', 'UF': 'UF', 'Rodovia': 'Rodovia', 'Local Iní': 'Local Iní', 'Km Inicial': 'Km Inicial', 'Km Final': 'Km Final', 'Extensão': 'Extensão', 'Situação': 'Situação', 'Descriçã': 'Descriçã', 'Tipo de Re': 'Tipo de Re', 'Descriç_1': 'Descriç_1', 'Coincide_3': 'Coincide_3', 'Identifica': 'Identifica', 'Extensã_1': 'Extensã_1', 'Status': 'Status', });
-lyr_PassarelasemRodovias_29.set('fieldAliases', {'id': 'id', 'Layer': 'Layer', 'Numero': 'Numero', 'Rodovia': 'Rodovia', 'Gestao': 'Gestao', 'Bairro': 'Bairro', 'Distrito': 'Distrito', });
-lyr_Paradasdenibusemrodovias2022_30.set('fieldAliases', {'id': 'id', 'name': 'name', 'via': 'via', 'bairro_loc': 'bairro_loc', 'distrito': 'distrito', 'bases': 'bases', 'org.': 'org.', });
-lyr_Localidadesdiversas2023_31.set('fieldAliases', {'id': 'id', 'nome': 'nome', 'tipo': 'tipo', 'bairro': 'bairro', 'distrito': 'distrito', 'base': 'base', 'fonte': 'fonte', });
-lyr_Bairros_Enderecamento_2022_CNEFE_32.set('fieldAliases', {'id': 'id', 'nm_bairro': 'nm_bairro', 'cod_bairro': 'cod_bairro', 'distrito': 'distrito', 'situação': 'situação', 'bairros': 'bairros', 'rotulos': 'rotulos', 'CNEFE 2022': 'CNEFE 2022', 'Hab_Dom': 'Hab_Dom', 'PopEst_22': 'PopEst_22', 'area_Ha': 'area_Ha', 'Perim_km': 'Perim_km', 'Pop_est_24': 'Pop_est_24', 'area_km2': 'area_km2', 'Dens_km2': 'Dens_km2', 'Dens_Ha': 'Dens_Ha', 'hab_dom_1': 'hab_dom_1', });
-lyr_DistritosMunicipais2020_33.set('fieldAliases', {'id': 'id', 'cd_mun': 'cd_mun', 'cd_dist': 'cd_dist', 'nm_dist': 'nm_dist', 'Perímetro': 'Perímetro', 'Área': 'Área', 'percentual': 'percentual', 'cg_majorit': 'cg_majorit', 'cb_heigh': 'cb_heigh', });
-lyr_LimitesMunicipais2020_34.set('fieldAliases', {'CD_MUN': 'CD_MUN', 'NM_MUN': 'NM_MUN', 'SIGLA_UF': 'SIGLA_UF', 'AREA_KM2': 'AREA_KM2', 'Est_P_2021': 'Est_P_2021', 'Dens_2021': 'Dens_2021', 'Pop_2010': 'Pop_2010', 'Dom_2010': 'Dom_2010', 'Dens_2010': 'Dens_2010', 'IDH-m_2010': 'IDH-m_2010', 'cg_majorit': 'cg_majorit', 'cg_major_1': 'cg_major_1', 'cg_major_2': 'cg_major_2', 'cg_major_3': 'cg_major_3', 'cb_heigh': 'cb_heigh', 'cg_major_4': 'cg_major_4', });
-lyr_LimitesMunicpiosRMS2020_35.set('fieldAliases', {'CD_MUN': 'CD_MUN', 'NM_MUN': 'NM_MUN', 'SIGLA_UF': 'SIGLA_UF', 'AREA_KM2': 'AREA_KM2', });
-lyr_LogradourosHierarquizao_7.set('fieldImages', {'id': 'TextEdit', 'codlog_': 'TextEdit', 'logradour_': 'TextEdit', 'parcelame_': 'TextEdit', 'bairro_': 'TextEdit', 'distrito_': 'TextEdit', 'cep_': 'TextEdit', 'obs_1': 'TextEdit', 'obs_2': 'TextEdit', 'webmap': 'TextEdit', 'class.2': '', 'compriment': 'TextEdit', 'MAPA': 'TextEdit', });
-lyr_Bairros_EnderecamentopsPDDUS2023_8.set('fieldImages', {'id': 'TextEdit', 'nm_bairro': 'TextEdit', 'cod_bairro': 'TextEdit', 'distrito': 'TextEdit', 'situação': 'TextEdit', 'bairros': 'TextEdit', 'rotulos': 'TextEdit', 'CNEFE_22': 'TextEdit', 'Hab_Dom': 'TextEdit', 'Est_Pop_22': 'Range', 'area_Ha': 'TextEdit', 'area_Km2': 'TextEdit', 'Perim_Km': 'TextEdit', 'Dens_Ha': 'TextEdit', 'Dens_Km2': 'TextEdit', 'STATUS': 'TextEdit', });
-lyr_RiosPerenesSEIBa25k_9.set('fieldImages', {'Id': 'TextEdit', 'nome': 'TextEdit', 'regime': 'TextEdit', });
-lyr_reasmidasVeredasConder2010_10.set('fieldImages', {'Id': 'Range', 'Descricao': 'TextEdit', 'Coef__Defl': 'TextEdit', 'Categorias': 'TextEdit', 'AREA': 'TextEdit', });
-lyr_Trecho_Massa_DaguaConder2010_11.set('fieldImages', {'FID_HID_Tr': 'Range', 'nome': 'TextEdit', 'geometriaA': 'Range', 'regime': 'Range', 'nomeAbrev': 'TextEdit', 'ID_Trecho_': 'Range', 'tipoTrecho': 'Range', 'salinidade': 'Range', 'FID_Articu': 'Range', 'OBJECTID_1': 'Range', 'MI': 'TextEdit', 'Escala': 'Range', 'Nome_Carta': 'TextEdit', 'Ano_Aquisi': 'TextEdit', 'Shape_Leng': 'TextEdit', 'BLOCO': 'TextEdit', 'Equidistan': 'Range', 'Ano_Aqui_1': 'Range', 'Shape_Le_1': 'TextEdit', 'Shape_Ar_1': 'TextEdit', 'SHAPE_Le_2': 'TextEdit', 'SHAPE_Area': 'TextEdit', });
-lyr_Massa_DaguaConder2010_12.set('fieldImages', {'FID_HID_Ma': 'Range', 'nome': 'TextEdit', 'geometriaA': 'Range', 'regime': 'Range', 'nomeAbrev': 'TextEdit', 'tipoMassaD': 'Range', 'salinidade': 'Range', 'FID_Articu': 'Range', 'OBJECTID_1': 'Range', 'MI': 'TextEdit', 'Escala': 'Range', 'Nome_Carta': 'TextEdit', 'Ano_Aquisi': 'TextEdit', 'Shape_Leng': 'TextEdit', 'BLOCO': 'TextEdit', 'Equidistan': 'Range', 'Ano_Aqui_1': 'Range', 'Shape_Le_1': 'TextEdit', 'Shape_Ar_1': 'TextEdit', 'Shape_Le_2': 'TextEdit', 'Shape_Area': 'TextEdit', });
-lyr_LoteamentoseCondominiosAgo2026_13.set('fieldImages', {'id': 'TextEdit', 'nome': 'TextEdit', 'base': 'TextEdit', 'distrito': 'TextEdit', 'obs.': 'TextEdit', 'organizac_': 'TextEdit', 'cep_situac': 'TextEdit', 'tipo': 'TextEdit', 'MAPAS': 'TextEdit', 'perímetro': 'TextEdit', 'área_m²': 'TextEdit', });
-lyr_ImveisCEFIRINEMAAgo2026_14.set('fieldImages', {'IDE_IMOVEL': 'TextEdit', 'DENOMINACA': 'TextEdit', 'AREA_REGIS': 'TextEdit', 'QTD_MODFIS': 'TextEdit', 'MUNICIPIO': 'TextEdit', 'STATUS': 'TextEdit', 'NUMERO_CAR': 'TextEdit', 'area_m2': '', 'area_Ha': '', });
-lyr_ImveisSICARLimitesAgo2026_15.set('fieldImages', {'cod_tema': 'TextEdit', 'nom_tema': 'TextEdit', 'cod_imovel': 'TextEdit', 'mod_fiscal': 'TextEdit', 'num_area': 'TextEdit', 'ind_status': 'TextEdit', 'ind_tipo': 'TextEdit', 'des_condic': 'TextEdit', 'municipio': 'TextEdit', 'cod_estado': 'TextEdit', 'dat_criaca': 'TextEdit', 'dat_atuali': 'TextEdit', 'perímetro': '', 'área_m²': '', 'área_Km²': '', 'area_KM2': '', });
-lyr_ImveisSigefParticularINCRAAgo2026_16.set('fieldImages', {'parcela_co': 'TextEdit', 'rt': 'TextEdit', 'art': '', 'situacao_i': '', 'codigo_imo': '', 'data_submi': 'DateTime', 'data_aprov': 'DateTime', 'status': 'TextEdit', 'nome_area': '', 'registro_m': '', 'registro_d': 'DateTime', 'municipio_': '', 'uf_id': '', 'area_KM2': '', 'area_m2': '', });
-lyr_OutrosEquipInstitucionaiseComerciais2025_17.set('fieldImages', {'id': 'TextEdit', 'nome': 'TextEdit', 'tipo': 'TextEdit', 'setor': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'situação': 'TextEdit', 'gestão': 'TextEdit', 'observaç�': 'TextEdit', 'fonte': 'TextEdit', 'revisão': 'TextEdit', });
-lyr_EquipPubEsportejan23_18.set('fieldImages', {'id': 'Range', 'name': 'TextEdit', 'layer': 'TextEdit', 'bairro': 'TextEdit', 'fonte': 'TextEdit', 'distrito': 'TextEdit', 'obs': 'TextEdit', 'revisão': 'TextEdit', 'org.': 'TextEdit', 'Macrozona': 'TextEdit', });
-lyr_EquipPubPraasParquesoutrosjan23_19.set('fieldImages', {'id': 'Range', 'name': 'TextEdit', 'bairro': 'TextEdit', 'fonte': 'TextEdit', 'layer_': 'TextEdit', 'distrito': 'TextEdit', 'observaç�': 'TextEdit', 'revisão': 'TextEdit', 'estrutura': 'TextEdit', 'org.': 'TextEdit', 'Macrozona': 'TextEdit', });
-lyr_EquipPubCulturaisout21_20.set('fieldImages', {'id': 'TextEdit', 'uso': 'TextEdit', 'tipo': 'TextEdit', 'fonte': 'TextEdit', 'origem': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'observaç�': 'TextEdit', 'turno': 'TextEdit', 'endereço': 'TextEdit', 'capacidade': 'TextEdit', 'gestão': 'TextEdit', 'equipament': 'TextEdit', 'org.': 'TextEdit', });
-lyr_EquipPubAssistSocialout23_21.set('fieldImages', {'id': 'TextEdit', 'unidade': 'TextEdit', 'local': 'TextEdit', 'contato': 'TextEdit', 'obs.': 'TextEdit', 'tipo': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'org.': 'TextEdit', 'Abrangenci': 'TextEdit', 'link': 'TextEdit', });
-lyr_EquipEducaoout23_22.set('fieldImages', {'id': 'Range', 'tipo': 'TextEdit', 'cod_inep': 'TextEdit', 'nome_compl': 'TextEdit', 'distrito': 'TextEdit', 'numero': 'TextEdit', 'bairro': 'TextEdit', 'nome_anter': 'TextEdit', 'salas': 'TextEdit', 'endereco': 'TextEdit', 'turmas_exi': 'TextEdit', 'gestão': 'TextEdit', 'org.': 'TextEdit', 'LINK': 'TextEdit', 'Obs.': 'TextEdit', });
-lyr_EquipPubSaudeSESAU25_23.set('fieldImages', {'Name': 'TextEdit', 'descriptio': 'TextEdit', 'Instalacao': 'TextEdit', 'fonte': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'gestao': '', 'Org.': '', });
-lyr_Poligonais_ConsultasPreviasNov2026_24.set('fieldImages', {'id': 'TextEdit', 'processo': 'TextEdit', 'interessad': 'TextEdit', 'area_Ha': 'TextEdit', 'area_m2': 'TextEdit', 'STATUS': 'TextEdit', 'BAIRRO': 'TextEdit', 'Compatibil': 'TextEdit', 'perímetro': '', 'perímetro_elip_m': 'TextEdit', 'área_elip_m²': 'TextEdit', });
-lyr_PraasdePedgiorodestaduais_25.set('fieldImages', {'id': 'TextEdit', 'nome': 'TextEdit', 'tipo': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'base': 'TextEdit', 'fonte': 'TextEdit', });
-lyr_LogradourosOficializadoseouCepeados_26.set('fieldImages', {'id': 'TextEdit', 'codlog_': 'TextEdit', 'logradour_': 'TextEdit', 'parcelame_': 'TextEdit', 'bairro_': 'TextEdit', 'distrito_': 'TextEdit', 'cep_': 'TextEdit', 'obs_1': 'TextEdit', 'obs_2': 'TextEdit', 'webmap': 'TextEdit', 'class.2': 'TextEdit', 'compriment': 'TextEdit', 'MAPA': 'TextEdit', });
-lyr_LinhaFrreaFCA_27.set('fieldImages', {'id': 'TextEdit', 'nome': 'TextEdit', 'nomeabrev': 'TextEdit', 'geometriaa': 'TextEdit', 'codtrechof': 'TextEdit', 'posicaorel': 'TextEdit', 'tipotrecho': 'TextEdit', 'bitola': 'TextEdit', 'eletrifica': 'TextEdit', 'nrlinhas': 'TextEdit', 'emarruamen': 'TextEdit', 'jurisdicao': 'TextEdit', 'administra': 'TextEdit', 'concession': 'TextEdit', 'operaciona': 'TextEdit', 'situacaofi': 'TextEdit', 'cargasupor': 'TextEdit', });
-lyr_EixosRodEstSEINFRABa2021_28.set('fieldImages', {'Name': 'TextEdit', 'fid': 'TextEdit', 'Codigo SRE': 'TextEdit', 'UF': 'TextEdit', 'Rodovia': 'TextEdit', 'Local Iní': 'TextEdit', 'Km Inicial': 'TextEdit', 'Km Final': 'TextEdit', 'Extensão': 'TextEdit', 'Situação': 'TextEdit', 'Descriçã': 'TextEdit', 'Tipo de Re': 'TextEdit', 'Descriç_1': 'TextEdit', 'Coincide_3': 'TextEdit', 'Identifica': 'TextEdit', 'Extensã_1': 'TextEdit', 'Status': 'TextEdit', });
-lyr_PassarelasemRodovias_29.set('fieldImages', {'id': 'TextEdit', 'Layer': 'TextEdit', 'Numero': 'Range', 'Rodovia': 'TextEdit', 'Gestao': 'TextEdit', 'Bairro': 'TextEdit', 'Distrito': 'TextEdit', });
-lyr_Paradasdenibusemrodovias2022_30.set('fieldImages', {'id': 'TextEdit', 'name': 'TextEdit', 'via': 'TextEdit', 'bairro_loc': 'TextEdit', 'distrito': 'TextEdit', 'bases': 'TextEdit', 'org.': 'TextEdit', });
-lyr_Localidadesdiversas2023_31.set('fieldImages', {'id': 'TextEdit', 'nome': 'TextEdit', 'tipo': 'TextEdit', 'bairro': 'TextEdit', 'distrito': 'TextEdit', 'base': 'TextEdit', 'fonte': 'TextEdit', });
-lyr_Bairros_Enderecamento_2022_CNEFE_32.set('fieldImages', {'id': 'TextEdit', 'nm_bairro': 'TextEdit', 'cod_bairro': 'TextEdit', 'distrito': 'TextEdit', 'situação': 'TextEdit', 'bairros': 'TextEdit', 'rotulos': 'TextEdit', 'CNEFE 2022': 'TextEdit', 'Hab_Dom': 'TextEdit', 'PopEst_22': 'TextEdit', 'area_Ha': 'TextEdit', 'Perim_km': 'TextEdit', 'Pop_est_24': 'TextEdit', 'area_km2': 'TextEdit', 'Dens_km2': 'TextEdit', 'Dens_Ha': 'TextEdit', 'hab_dom_1': 'TextEdit', });
-lyr_DistritosMunicipais2020_33.set('fieldImages', {'id': 'TextEdit', 'cd_mun': 'TextEdit', 'cd_dist': 'TextEdit', 'nm_dist': 'TextEdit', 'Perímetro': 'TextEdit', 'Área': 'TextEdit', 'percentual': 'TextEdit', 'cg_majorit': 'TextEdit', 'cb_heigh': 'TextEdit', });
-lyr_LimitesMunicipais2020_34.set('fieldImages', {'CD_MUN': 'TextEdit', 'NM_MUN': 'TextEdit', 'SIGLA_UF': 'TextEdit', 'AREA_KM2': 'TextEdit', 'Est_P_2021': 'Range', 'Dens_2021': 'TextEdit', 'Pop_2010': 'Range', 'Dom_2010': 'Range', 'Dens_2010': 'TextEdit', 'IDH-m_2010': 'TextEdit', 'cg_majorit': 'TextEdit', 'cg_major_1': 'TextEdit', 'cg_major_2': 'TextEdit', 'cg_major_3': 'TextEdit', 'cb_heigh': 'TextEdit', 'cg_major_4': 'TextEdit', });
-lyr_LimitesMunicpiosRMS2020_35.set('fieldImages', {'CD_MUN': 'TextEdit', 'NM_MUN': 'TextEdit', 'SIGLA_UF': 'TextEdit', 'AREA_KM2': 'TextEdit', });
-lyr_LogradourosHierarquizao_7.set('fieldLabels', {'id': 'hidden field', 'codlog_': 'inline label - always visible', 'logradour_': 'inline label - always visible', 'parcelame_': 'inline label - always visible', 'bairro_': 'inline label - always visible', 'distrito_': 'inline label - always visible', 'cep_': 'inline label - always visible', 'obs_1': 'inline label - always visible', 'obs_2': 'inline label - always visible', 'webmap': 'inline label - always visible', 'class.2': 'inline label - always visible', 'compriment': 'inline label - always visible', 'MAPA': 'inline label - always visible', });
-lyr_Bairros_EnderecamentopsPDDUS2023_8.set('fieldLabels', {'id': 'inline label - always visible', 'nm_bairro': 'inline label - always visible', 'cod_bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'situação': 'inline label - always visible', 'bairros': 'inline label - always visible', 'rotulos': 'inline label - always visible', 'CNEFE_22': 'inline label - always visible', 'Hab_Dom': 'hidden field', 'Est_Pop_22': 'hidden field', 'area_Ha': 'inline label - always visible', 'area_Km2': 'inline label - always visible', 'Perim_Km': 'inline label - always visible', 'Dens_Ha': 'hidden field', 'Dens_Km2': 'hidden field', 'STATUS': 'hidden field', });
-lyr_RiosPerenesSEIBa25k_9.set('fieldLabels', {'Id': 'inline label - always visible', 'nome': 'inline label - always visible', 'regime': 'inline label - always visible', });
-lyr_reasmidasVeredasConder2010_10.set('fieldLabels', {'Id': 'no label', 'Descricao': 'no label', 'Coef__Defl': 'no label', 'Categorias': 'no label', 'AREA': 'no label', });
-lyr_Trecho_Massa_DaguaConder2010_11.set('fieldLabels', {'FID_HID_Tr': 'inline label - always visible', 'nome': 'inline label - always visible', 'geometriaA': 'inline label - always visible', 'regime': 'inline label - always visible', 'nomeAbrev': 'inline label - always visible', 'ID_Trecho_': 'inline label - always visible', 'tipoTrecho': 'inline label - always visible', 'salinidade': 'inline label - always visible', 'FID_Articu': 'inline label - always visible', 'OBJECTID_1': 'inline label - always visible', 'MI': 'inline label - always visible', 'Escala': 'inline label - always visible', 'Nome_Carta': 'inline label - always visible', 'Ano_Aquisi': 'inline label - always visible', 'Shape_Leng': 'inline label - always visible', 'BLOCO': 'inline label - always visible', 'Equidistan': 'inline label - always visible', 'Ano_Aqui_1': 'inline label - always visible', 'Shape_Le_1': 'inline label - always visible', 'Shape_Ar_1': 'inline label - always visible', 'SHAPE_Le_2': 'inline label - always visible', 'SHAPE_Area': 'inline label - always visible', });
-lyr_Massa_DaguaConder2010_12.set('fieldLabels', {'FID_HID_Ma': 'inline label - always visible', 'nome': 'inline label - always visible', 'geometriaA': 'inline label - always visible', 'regime': 'inline label - always visible', 'nomeAbrev': 'inline label - always visible', 'tipoMassaD': 'inline label - always visible', 'salinidade': 'inline label - always visible', 'FID_Articu': 'inline label - always visible', 'OBJECTID_1': 'inline label - always visible', 'MI': 'inline label - always visible', 'Escala': 'inline label - always visible', 'Nome_Carta': 'inline label - always visible', 'Ano_Aquisi': 'inline label - always visible', 'Shape_Leng': 'inline label - always visible', 'BLOCO': 'inline label - always visible', 'Equidistan': 'inline label - always visible', 'Ano_Aqui_1': 'inline label - always visible', 'Shape_Le_1': 'inline label - always visible', 'Shape_Ar_1': 'inline label - always visible', 'Shape_Le_2': 'inline label - always visible', 'Shape_Area': 'inline label - always visible', });
-lyr_LoteamentoseCondominiosAgo2026_13.set('fieldLabels', {'id': 'inline label - always visible', 'nome': 'inline label - always visible', 'base': 'inline label - always visible', 'distrito': 'inline label - always visible', 'obs.': 'inline label - always visible', 'organizac_': 'inline label - always visible', 'cep_situac': 'inline label - always visible', 'tipo': 'inline label - always visible', 'MAPAS': 'inline label - always visible', 'perímetro': 'inline label - always visible', 'área_m²': 'inline label - always visible', });
-lyr_ImveisCEFIRINEMAAgo2026_14.set('fieldLabels', {'IDE_IMOVEL': 'inline label - always visible', 'DENOMINACA': 'inline label - always visible', 'AREA_REGIS': 'inline label - always visible', 'QTD_MODFIS': 'inline label - always visible', 'MUNICIPIO': 'inline label - always visible', 'STATUS': 'inline label - always visible', 'NUMERO_CAR': 'inline label - always visible', 'area_m2': 'inline label - always visible', 'area_Ha': 'inline label - always visible', });
-lyr_ImveisSICARLimitesAgo2026_15.set('fieldLabels', {'cod_tema': 'inline label - always visible', 'nom_tema': 'inline label - always visible', 'cod_imovel': 'inline label - always visible', 'mod_fiscal': 'inline label - always visible', 'num_area': 'inline label - always visible', 'ind_status': 'inline label - always visible', 'ind_tipo': 'inline label - always visible', 'des_condic': 'inline label - always visible', 'municipio': 'inline label - always visible', 'cod_estado': 'inline label - always visible', 'dat_criaca': 'inline label - always visible', 'dat_atuali': 'inline label - always visible', 'perímetro': 'inline label - always visible', 'área_m²': 'inline label - always visible', 'área_Km²': 'inline label - always visible', 'area_KM2': 'no label', });
-lyr_ImveisSigefParticularINCRAAgo2026_16.set('fieldLabels', {'parcela_co': 'inline label - always visible', 'rt': 'inline label - always visible', 'art': 'inline label - always visible', 'situacao_i': 'inline label - always visible', 'codigo_imo': 'inline label - always visible', 'data_submi': 'inline label - always visible', 'data_aprov': 'inline label - always visible', 'status': 'inline label - always visible', 'nome_area': 'inline label - always visible', 'registro_m': 'inline label - always visible', 'registro_d': 'inline label - always visible', 'municipio_': 'inline label - always visible', 'uf_id': 'inline label - always visible', 'area_KM2': 'no label', 'area_m2': 'no label', });
-lyr_OutrosEquipInstitucionaiseComerciais2025_17.set('fieldLabels', {'id': 'inline label - always visible', 'nome': 'hidden field', 'tipo': 'inline label - visible with data', 'setor': 'hidden field', 'bairro': 'inline label - visible with data', 'distrito': 'inline label - visible with data', 'situação': 'hidden field', 'gestão': 'inline label - visible with data', 'observaç�': 'hidden field', 'fonte': 'hidden field', 'revisão': 'hidden field', });
-lyr_EquipPubEsportejan23_18.set('fieldLabels', {'id': 'inline label - always visible', 'name': 'inline label - always visible', 'layer': 'inline label - always visible', 'bairro': 'hidden field', 'fonte': 'hidden field', 'distrito': 'hidden field', 'obs': 'hidden field', 'revisão': 'hidden field', 'org.': 'hidden field', 'Macrozona': 'hidden field', });
-lyr_EquipPubPraasParquesoutrosjan23_19.set('fieldLabels', {'id': 'inline label - always visible', 'name': 'inline label - always visible', 'bairro': 'hidden field', 'fonte': 'hidden field', 'layer_': 'inline label - always visible', 'distrito': 'hidden field', 'observaç�': 'hidden field', 'revisão': 'hidden field', 'estrutura': 'hidden field', 'org.': 'hidden field', 'Macrozona': 'hidden field', });
-lyr_EquipPubCulturaisout21_20.set('fieldLabels', {'id': 'inline label - always visible', 'uso': 'inline label - always visible', 'tipo': 'inline label - always visible', 'fonte': 'hidden field', 'origem': 'hidden field', 'bairro': 'hidden field', 'distrito': 'hidden field', 'observaç�': 'hidden field', 'turno': 'hidden field', 'endereço': 'hidden field', 'capacidade': 'hidden field', 'gestão': 'inline label - always visible', 'equipament': 'inline label - always visible', 'org.': 'hidden field', });
-lyr_EquipPubAssistSocialout23_21.set('fieldLabels', {'id': 'hidden field', 'unidade': 'inline label - always visible', 'local': 'inline label - always visible', 'contato': 'hidden field', 'obs.': 'hidden field', 'tipo': 'inline label - always visible', 'bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'org.': 'inline label - always visible', 'Abrangenci': 'inline label - always visible', 'link': 'inline label - always visible', });
-lyr_EquipEducaoout23_22.set('fieldLabels', {'id': 'inline label - always visible', 'tipo': 'inline label - always visible', 'cod_inep': 'hidden field', 'nome_compl': 'inline label - always visible', 'distrito': 'hidden field', 'numero': 'hidden field', 'bairro': 'hidden field', 'nome_anter': 'hidden field', 'salas': 'hidden field', 'endereco': 'hidden field', 'turmas_exi': 'hidden field', 'gestão': 'inline label - always visible', 'org.': 'hidden field', 'LINK': 'hidden field', 'Obs.': 'hidden field', });
-lyr_EquipPubSaudeSESAU25_23.set('fieldLabels', {'Name': 'inline label - always visible', 'descriptio': 'inline label - always visible', 'Instalacao': 'hidden field', 'fonte': 'hidden field', 'bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'gestao': 'inline label - always visible', 'Org.': 'hidden field', });
-lyr_Poligonais_ConsultasPreviasNov2026_24.set('fieldLabels', {'id': 'inline label - always visible', 'processo': 'inline label - always visible', 'interessad': 'inline label - always visible', 'area_Ha': 'inline label - always visible', 'area_m2': 'inline label - always visible', 'STATUS': 'inline label - always visible', 'BAIRRO': 'inline label - always visible', 'Compatibil': 'inline label - always visible', 'perímetro': 'inline label - always visible', 'perímetro_elip_m': 'inline label - always visible', 'área_elip_m²': 'inline label - always visible', });
-lyr_PraasdePedgiorodestaduais_25.set('fieldLabels', {'id': 'inline label - always visible', 'nome': 'inline label - always visible', 'tipo': 'inline label - always visible', 'bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'base': 'inline label - always visible', 'fonte': 'inline label - always visible', });
-lyr_LogradourosOficializadoseouCepeados_26.set('fieldLabels', {'id': 'hidden field', 'codlog_': 'inline label - always visible', 'logradour_': 'inline label - always visible', 'parcelame_': 'inline label - always visible', 'bairro_': 'inline label - always visible', 'distrito_': 'inline label - always visible', 'cep_': 'inline label - always visible', 'obs_1': 'inline label - always visible', 'obs_2': 'inline label - always visible', 'webmap': 'inline label - always visible', 'class.2': 'inline label - always visible', 'compriment': 'inline label - always visible', 'MAPA': 'inline label - always visible', });
-lyr_LinhaFrreaFCA_27.set('fieldLabels', {'id': 'inline label - always visible', 'nome': 'inline label - always visible', 'nomeabrev': 'inline label - always visible', 'geometriaa': 'inline label - always visible', 'codtrechof': 'inline label - always visible', 'posicaorel': 'inline label - always visible', 'tipotrecho': 'inline label - always visible', 'bitola': 'inline label - always visible', 'eletrifica': 'inline label - always visible', 'nrlinhas': 'inline label - always visible', 'emarruamen': 'inline label - always visible', 'jurisdicao': 'inline label - always visible', 'administra': 'inline label - always visible', 'concession': 'inline label - always visible', 'operaciona': 'inline label - always visible', 'situacaofi': 'inline label - always visible', 'cargasupor': 'inline label - always visible', });
-lyr_EixosRodEstSEINFRABa2021_28.set('fieldLabels', {'Name': 'inline label - always visible', 'fid': 'inline label - always visible', 'Codigo SRE': 'inline label - always visible', 'UF': 'inline label - always visible', 'Rodovia': 'inline label - always visible', 'Local Iní': 'inline label - always visible', 'Km Inicial': 'inline label - always visible', 'Km Final': 'inline label - always visible', 'Extensão': 'inline label - always visible', 'Situação': 'inline label - always visible', 'Descriçã': 'inline label - always visible', 'Tipo de Re': 'inline label - always visible', 'Descriç_1': 'inline label - always visible', 'Coincide_3': 'inline label - always visible', 'Identifica': 'inline label - always visible', 'Extensã_1': 'inline label - always visible', 'Status': 'inline label - always visible', });
-lyr_PassarelasemRodovias_29.set('fieldLabels', {'id': 'inline label - always visible', 'Layer': 'inline label - always visible', 'Numero': 'inline label - always visible', 'Rodovia': 'inline label - always visible', 'Gestao': 'inline label - always visible', 'Bairro': 'inline label - always visible', 'Distrito': 'inline label - always visible', });
-lyr_Paradasdenibusemrodovias2022_30.set('fieldLabels', {'id': 'inline label - always visible', 'name': 'inline label - always visible', 'via': 'inline label - always visible', 'bairro_loc': 'inline label - always visible', 'distrito': 'inline label - always visible', 'bases': 'inline label - always visible', 'org.': 'inline label - always visible', });
-lyr_Localidadesdiversas2023_31.set('fieldLabels', {'id': 'inline label - always visible', 'nome': 'inline label - always visible', 'tipo': 'inline label - always visible', 'bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'base': 'inline label - always visible', 'fonte': 'inline label - always visible', });
-lyr_Bairros_Enderecamento_2022_CNEFE_32.set('fieldLabels', {'id': 'hidden field', 'nm_bairro': 'inline label - always visible', 'cod_bairro': 'inline label - always visible', 'distrito': 'inline label - always visible', 'situação': 'hidden field', 'bairros': 'inline label - always visible', 'rotulos': 'inline label - always visible', 'CNEFE 2022': 'inline label - always visible', 'Hab_Dom': 'hidden field', 'PopEst_22': 'hidden field', 'area_Ha': 'inline label - always visible', 'Perim_km': 'inline label - always visible', 'Pop_est_24': 'hidden field', 'area_km2': 'inline label - always visible', 'Dens_km2': 'hidden field', 'Dens_Ha': 'hidden field', 'hab_dom_1': 'hidden field', });
-lyr_DistritosMunicipais2020_33.set('fieldLabels', {'id': 'inline label - always visible', 'cd_mun': 'inline label - always visible', 'cd_dist': 'inline label - always visible', 'nm_dist': 'inline label - always visible', 'Perímetro': 'inline label - always visible', 'Área': 'inline label - always visible', 'percentual': 'inline label - always visible', 'cg_majorit': 'inline label - always visible', 'cb_heigh': 'inline label - always visible', });
-lyr_LimitesMunicipais2020_34.set('fieldLabels', {'CD_MUN': 'inline label - always visible', 'NM_MUN': 'inline label - always visible', 'SIGLA_UF': 'inline label - always visible', 'AREA_KM2': 'inline label - always visible', 'Est_P_2021': 'hidden field', 'Dens_2021': 'hidden field', 'Pop_2010': 'hidden field', 'Dom_2010': 'hidden field', 'Dens_2010': 'hidden field', 'IDH-m_2010': 'hidden field', 'cg_majorit': 'hidden field', 'cg_major_1': 'hidden field', 'cg_major_2': 'hidden field', 'cg_major_3': 'hidden field', 'cb_heigh': 'hidden field', 'cg_major_4': 'hidden field', });
-lyr_LimitesMunicpiosRMS2020_35.set('fieldLabels', {'CD_MUN': 'inline label - always visible', 'NM_MUN': 'inline label - always visible', 'SIGLA_UF': 'inline label - always visible', 'AREA_KM2': 'inline label - always visible', });
-lyr_LimitesMunicpiosRMS2020_35.on('precompose', function(evt) {
-    evt.context.globalCompositeOperation = 'normal';
+var m13 = gerarMeta(['Id','Nome','tipo','estágio','perfil','area_m2','perimetro','link']);
+var lyr_OutrasreasindustriaisIniciativaPrivada_13 = criarCamadaVetorial({
+  json: json_OutrasreasindustriaisIniciativaPrivada_13, style: style_OutrasreasindustriaisIniciativaPrivada_13,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Outras Áreas Industriais (Iniciativa Privada)',
+  title: '<img src="styles/legend/OutrasreasindustriaisIniciativaPrivada_13.png" /> Outras Áreas Industriais (Iniciativa Privada)',
+  visible: false, aliases: m13.aliases, images: m13.images, labels: m13.labels
 });
+
+var m14 = gerarMeta(['Id','Nome','tipo','estágio','perfil','area_m2','perimetro','link','normativa']);
+var lyr_reasIndustriaisMunicipal_14 = criarCamadaVetorial({
+  json: json_reasIndustriaisMunicipal_14, style: style_reasIndustriaisMunicipal_14,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Áreas Industriais (Municipal)',
+  title: '<img src="styles/legend/reasIndustriaisMunicipal_14.png" /> Áreas Industriais (Municipal)',
+  visible: false, aliases: m14.aliases, images: m14.images, labels: m14.labels
+});
+
+var m16 = gerarMeta(['Id','AREA_KM2','Projeto']);
+var lyr_Area_Protecao_Barragem_SHPDDUSS_16 = criarCamadaVetorial({
+  json: json_Area_Protecao_Barragem_SHPDDUSS_16, style: style_Area_Protecao_Barragem_SHPDDUSS_16,
+  maxResolution: 84.0133984567859, minResolution: 0.7001116538065492,
+  popupTitle: 'Área Proteção Barragem SH (PDDU-S)',
+  title: '<img src="styles/legend/Area_Protecao_Barragem_SHPDDUSS_16.png" /> Área Proteção Barragem SH (PDDU-S)',
+  visible: false, aliases: m16.aliases, images: m16.images, labels: m16.labels
+});
+
+var m17 = gerarMeta(['Id','area','Projeto']);
+var lyr_APRHJoanesJacuipeePojucaPDDUSS_17 = criarCamadaVetorial({
+  json: json_APRHJoanesJacuipeePojucaPDDUSS_17, style: style_APRHJoanesJacuipeePojucaPDDUSS_17,
+  maxResolution: 84.0133984567859, minResolution: 0.7001116538065492,
+  popupTitle: 'APRH Joanes, Jacuípe e Pojuca (PDDU-S)',
+  title: '<img src="styles/legend/APRHJoanesJacuipeePojucaPDDUSS_17.png" /> APRH Joanes, Jacuípe e Pojuca (PDDU-S)',
+  visible: false, aliases: m17.aliases, images: m17.images, labels: m17.labels
+});
+
+var m18 = gerarMeta(['Id','Descricao','Coef__Defl','Categorias','AREA']);
+var lyr_reasmidasVeredasPMSBCamaari_18 = criarCamadaVetorial({
+  json: json_reasmidasVeredasPMSBCamaari_18, style: style_reasmidasVeredasPMSBCamaari_18,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Áreas Úmidas / Veredas (PMSB)',
+  title: '<img src="styles/legend/reasmidasVeredasPMSBCamaari_18.png" /> Áreas Úmidas / Veredas (PMSB)',
+  visible: false, aliases: m18.aliases, images: m18.images, labels: m18.labels
+});
+
+var m19 = gerarMeta(['OBJECTID','Shape_Leng','Layer','Base']);
+var lyr_RiosIntermitentesPMSBeConder2010_19 = criarCamadaVetorial({
+  json: json_RiosIntermitentesPMSBeConder2010_19, style: style_RiosIntermitentesPMSBeConder2010_19,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Rios Intermitentes (PMSB e Conder 2010)',
+  title: '<img src="styles/legend/RiosIntermitentesPMSBeConder2010_19.png" /> Rios Intermitentes (PMSB e Conder 2010)',
+  visible: false, aliases: m19.aliases, images: m19.images, labels: m19.labels
+});
+
+var m20 = gerarMeta(['OBJECTID','Shape_Leng','Layer','Base']);
+var lyr_RiosPerenesPMSBeConder2010_20 = criarCamadaVetorial({
+  json: json_RiosPerenesPMSBeConder2010_20, style: style_RiosPerenesPMSBeConder2010_20,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Rios Perenes (PMSB e Conder 2010)',
+  title: '<img src="styles/legend/RiosPerenesPMSBeConder2010_20.png" /> Rios Perenes (PMSB e Conder 2010)',
+  visible: false, aliases: m20.aliases, images: m20.images, labels: m20.labels
+});
+
+var m21 = gerarMeta(['Id','nome','regime']);
+var lyr_RiosPerenesSEIBa25k_21 = criarCamadaVetorial({
+  json: json_RiosPerenesSEIBa25k_21, style: style_RiosPerenesSEIBa25k_21,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Rios Perenes (SEI-BA, 25k)',
+  title: '<img src="styles/legend/RiosPerenesSEIBa25k_21.png" /> Rios Perenes (SEI-BA, 25k)',
+  visible: false, aliases: m21.aliases, images: m21.images, labels: m21.labels
+});
+
+var m22 = gerarMeta(['nome','regime','tipoTrecho','salinidade','Escala','Nome_Carta','SHAPE_Area']);
+var lyr_Trecho_Massa_DaguaConder2010_22 = criarCamadaVetorial({
+  json: json_Trecho_Massa_DaguaConder2010_22, style: style_Trecho_Massa_DaguaConder2010_22,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Trecho Massa d\'Água (Conder 2010)',
+  title: '<img src="styles/legend/Trecho_Massa_DaguaConder2010_22.png" /> Trecho Massa d\'Água (Conder 2010)',
+  visible: false, aliases: m22.aliases, images: m22.images, labels: m22.labels
+});
+
+var m23 = gerarMeta(['nome','regime','tipoMassaD','salinidade','Escala','Nome_Carta','Shape_Area']);
+var lyr_Massa_DaguaConder2010_23 = criarCamadaVetorial({
+  json: json_Massa_DaguaConder2010_23, style: style_Massa_DaguaConder2010_23,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Massa d\'Água (Conder 2010)',
+  title: '<img src="styles/legend/Massa_DaguaConder2010_23.png" /> Massa d\'Água (Conder 2010)',
+  visible: false, aliases: m23.aliases, images: m23.images, labels: m23.labels
+});
+
+var m24 = gerarMeta(['nome','regime','tipoMassaD','salinidade','Layer','Shape_Area']);
+var lyr_CorposHdricosdiversosSEDUR2023_24 = criarCamadaVetorial({
+  json: json_CorposHdricosdiversosSEDUR2023_24, style: style_CorposHdricosdiversosSEDUR2023_24,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Corpos Hídricos Diversos (SEDUR, 2023)',
+  title: '<img src="styles/legend/CorposHdricosdiversosSEDUR2023_24.png" /> Corpos Hídricos Diversos (SEDUR, 2023)',
+  visible: false, aliases: m24.aliases, images: m24.images, labels: m24.labels
+});
+
+var m25 = gerarMeta(['Layer','Text']);
+var lyr_Anel_FlorestaldoPoloSDEBA_25 = criarCamadaVetorial({
+  json: json_Anel_FlorestaldoPoloSDEBA_25, style: style_Anel_FlorestaldoPoloSDEBA_25,
+  maxResolution: 56.00893230452392, minResolution: 0.5600893230452393,
+  popupTitle: 'Anel Florestal do Polo (SDE/BA)',
+  title: '<img src="styles/legend/Anel_FlorestaldoPoloSDEBA_25.png" /> Anel Florestal do Polo (SDE/BA)',
+  visible: false, aliases: m25.aliases, images: m25.images, labels: m25.labels
+});
+
+var m26 = gerarMeta(['NAME','Nome','LAYER','area','perimetro']);
+var lyr_HortoFlorestalMunicipal_26 = criarCamadaVetorial({
+  json: json_HortoFlorestalMunicipal_26, style: style_HortoFlorestalMunicipal_26,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Horto Florestal Municipal',
+  title: '<img src="styles/legend/HortoFlorestalMunicipal_26.png" /> Horto Florestal Municipal',
+  visible: false, aliases: m26.aliases, images: m26.images, labels: m26.labels
+});
+
+var m27 = gerarMeta(['gid','zona','OBSERVACAO']);
+var lyr_APALdeGuarajubaInema2015_27 = criarCamadaVetorial({
+  json: json_APALdeGuarajubaInema2015_27, style: style_APALdeGuarajubaInema2015_27,
+  maxResolution: 78.4125052263335, minResolution: 1.1201786460904786,
+  popupTitle: 'APA Lagoas de Guarajuba (INEMA/2015)',
+  title: '<img src="styles/legend/APALdeGuarajubaInema2015_27.png" /> APA Lagoas de Guarajuba (INEMA/2015)',
+  visible: false, aliases: m27.aliases, images: m27.images, labels: m27.labels
+});
+
+var m28 = gerarMeta(['gid','zonas','zona','hectares','OBSERVACAO']);
+var lyr_APARioCapivaraInema2001_28 = criarCamadaVetorial({
+  json: json_APARioCapivaraInema2001_28, style: style_APARioCapivaraInema2001_28,
+  maxResolution: 78.4125052263335, minResolution: 1.1201786460904786,
+  popupTitle: 'APA Rio Capivara (INEMA/2001)',
+  title: '<img src="styles/legend/APARioCapivaraInema2001_28.png" /> APA Rio Capivara (INEMA/2001)',
+  visible: false, aliases: m28.aliases, images: m28.images, labels: m28.labels
+});
+
+var m29 = gerarMeta(['gid','id_zee','zee','area_ha','resolucao','OBSERVACAO']);
+var lyr_APAJoanesIpitangaInema2020_29 = criarCamadaVetorial({
+  json: json_APAJoanesIpitangaInema2020_29, style: style_APAJoanesIpitangaInema2020_29,
+  maxResolution: 78.4125052263335, minResolution: 1.1201786460904786,
+  popupTitle: 'APA Joanes-Ipitanga (INEMA/2020)',
+  title: '<img src="styles/legend/APAJoanesIpitangaInema2020_29.png" /> APA Joanes-Ipitanga (INEMA/2020)',
+  visible: false, aliases: m29.aliases, images: m29.images, labels: m29.labels
+});
+
+var m30 = gerarMeta(['Shape_Leng','Shape_Area','AREA_ha','layer']);
+var lyr_APAJoanesIpitanganovaDec223632023_30 = criarCamadaVetorial({
+  json: json_APAJoanesIpitanganovaDec223632023_30, style: style_APAJoanesIpitanganovaDec223632023_30,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'APA Joanes-Ipitanga - Nova (Dec. 22.363/2023)',
+  title: '<img src="styles/legend/APAJoanesIpitanganovaDec223632023_30.png" /> APA Joanes-Ipitanga - Nova (Dec. 22.363/2023)',
+  visible: false, aliases: m30.aliases, images: m30.images, labels: m30.labels
+});
+
+var m31 = gerarMeta(['gid','id','bioma','municipios','nome_uc','l_vigente','jurisdicao','l_criacao','r_cepram','org_gestor','categori_1','nome_ofici'], ['id']);
+var lyr_APAsEstaduaisINEMAGEOBAHIA2024_31 = criarCamadaVetorial({
+  json: json_APAsEstaduaisINEMAGEOBAHIA2024_31, style: style_APAsEstaduaisINEMAGEOBAHIA2024_31,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'APAs Estaduais INEMA (GEOBAHIA 2024)',
+  title: '<img src="styles/legend/APAsEstaduaisINEMAGEOBAHIA2024_31.png" /> APAs Estaduais INEMA (GEOBAHIA 2024)',
+  visible: false, aliases: m31.aliases, images: m31.images, labels: m31.labels
+});
+
+var m32 = gerarMeta(['id','rppn','nome','prop_area','rppn_area','comarca','municipio','bairro','logradouro']);
+var lyr_RPPNdasDunasPortIBAMA172004_32 = criarCamadaVetorial({
+  json: json_RPPNdasDunasPortIBAMA172004_32, style: style_RPPNdasDunasPortIBAMA172004_32,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'RPPN das Dunas (Port. IBAMA 17/2004)',
+  title: '<img src="styles/legend/RPPNdasDunasPortIBAMA172004_32.png" /> RPPN das Dunas (Port. IBAMA 17/2004)',
+  visible: false, aliases: m32.aliases, images: m32.images, labels: m32.labels
+});
+
+var m33 = gerarMeta(['Layer','RefName','Normativa','Fonte','area_ha','perimetro']);
+var lyr_ParqueNaturaldasDunasAbranteseJau2022_33 = criarCamadaVetorial({
+  json: json_ParqueNaturaldasDunasAbranteseJau2022_33, style: style_ParqueNaturaldasDunasAbranteseJau2022_33,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Parque Natural das Dunas Abrantes e Jauá (2022)',
+  title: '<img src="styles/legend/ParqueNaturaldasDunasAbranteseJau2022_33.png" /> Parque Natural das Dunas Abrantes e Jauá (2022)',
+  visible: false, aliases: m33.aliases, images: m33.images, labels: m33.labels
+});
+
+var m34 = gerarMeta(['Id','BUFF_DIST','tipo','Area','perímetro_ellip_m','área_ellip_m²']);
+var lyr_CorrEcolOrlaMartimaPDDUSS_34 = criarCamadaVetorial({
+  json: json_CorrEcolOrlaMartimaPDDUSS_34, style: style_CorrEcolOrlaMartimaPDDUSS_34,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Corr. Ecol. Orla Marítima (PDDU-S)',
+  title: '<img src="styles/legend/CorrEcolOrlaMartimaPDDUSS_34.png" /> Corr. Ecol. Orla Marítima (PDDU-S)',
+  visible: false, aliases: m34.aliases, images: m34.images, labels: m34.labels
+});
+
+var m35 = gerarMeta(['Id','BUFF_DIST','tipo','instance','offset']);
+var lyr_Faixa_90m_estudosombreamentoPDDUSS_35 = criarCamadaVetorial({
+  json: json_Faixa_90m_estudosombreamentoPDDUSS_35, style: style_Faixa_90m_estudosombreamentoPDDUSS_35,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Faixa 90m Estudo Sombreamento (PDDU-S)',
+  title: '<img src="styles/legend/Faixa_90m_estudosombreamentoPDDUSS_35.png" /> Faixa 90m Estudo Sombreamento (PDDU-S)',
+  visible: false, aliases: m35.aliases, images: m35.images, labels: m35.labels
+});
+
+var m36 = gerarMeta(['Name','BUFF_DIST','Tipo','perímetro_ellip_m','área_ellip_m²']);
+var lyr_CorrEcoBaciaparnamirimPDDUSS_36 = criarCamadaVetorial({
+  json: json_CorrEcoBaciaparnamirimPDDUSS_36, style: style_CorrEcoBaciaparnamirimPDDUSS_36,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Corr. Ecol. Bacia Parnamirim (PDDU-S)',
+  title: 'Corr. Ecol. Bacia Parnamirim (PDDU-S)<br /><img src="styles/legend/CorrEcoBaciaparnamirimPDDUSS_36_0.png" /> APP<br /><img src="styles/legend/CorrEcoBaciaparnamirimPDDUSS_36_1.png" /> Linear<br />',
+  visible: false, aliases: m36.aliases, images: m36.images, labels: m36.labels
+});
+
+var m37 = gerarMeta(['NM_MUN','AREA_KM2','Tipo','perímetro_ellip_m','área_ellip_m²']);
+var lyr_CorrEcoldaZonadaCostaPDDUSS_37 = criarCamadaVetorial({
+  json: json_CorrEcoldaZonadaCostaPDDUSS_37, style: style_CorrEcoldaZonadaCostaPDDUSS_37,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Corr. Ecol. Zona da Costa (PDDU-S)',
+  title: 'Corr. Ecol. Zona da Costa (PDDU-S)<br /><img src="styles/legend/CorrEcoldaZonadaCostaPDDUSS_37_0.png" /> Corredor Ecológico Zona Costeira<br /><img src="styles/legend/CorrEcoldaZonadaCostaPDDUSS_37_1.png" /> Área de Preservação Rios Joanes, Jacuípe e Pojuca<br />',
+  visible: false, aliases: m37.aliases, images: m37.images, labels: m37.labels
+});
+
+var m38 = gerarMeta(['Id','Projeto','Tipo','perímetro','área_elli']);
+var lyr_ParquesLinearesPDDUSS_38 = criarCamadaVetorial({
+  json: json_ParquesLinearesPDDUSS_38, style: style_ParquesLinearesPDDUSS_38,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Parques Lineares (PDDU-S)',
+  title: '<img src="styles/legend/ParquesLinearesPDDUSS_38.png" /> Parques Lineares (PDDU-S)',
+  visible: false, aliases: m38.aliases, images: m38.images, labels: m38.labels
+});
+
+var m39 = gerarMeta(['Id','Nome']);
+var lyr_Parques_urbanosPDDUSS_39 = criarCamadaVetorial({
+  json: json_Parques_urbanosPDDUSS_39, style: style_Parques_urbanosPDDUSS_39,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Parques Urbanos (PDDU-S)',
+  title: '<img src="styles/legend/Parques_urbanosPDDUSS_39.png" /> Parques Urbanos (PDDU-S)',
+  visible: false, aliases: m39.aliases, images: m39.images, labels: m39.labels
+});
+
+var m41 = gerarMeta(['id','layer','origem','perimetro','area']);
+var lyr_PqEcolgicoAldeiaHippieDec70502019_41 = criarCamadaVetorial({
+  json: json_PqEcolgicoAldeiaHippieDec70502019_41, style: style_PqEcolgicoAldeiaHippieDec70502019_41,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Pq. Ecológico Aldeia Hippie (Dec. 7.050/2019)',
+  title: '<img src="styles/legend/PqEcolgicoAldeiaHippieDec70502019_41.png" /> Pq. Ecológico Aldeia Hippie (Dec. 7.050/2019)',
+  visible: false, aliases: m41.aliases, images: m41.images, labels: m41.labels
+});
+
+var m42 = gerarMeta(['cd_sipra','uf','nome_proje','municipio','area_hecta','capacidade','num_famili','fase','data_de_cr','forma_obte','origem']);
+var lyr_INCRAAssentRuraismaio2021_42 = criarCamadaVetorial({
+  json: json_INCRAAssentRuraismaio2021_42, style: style_INCRAAssentRuraismaio2021_42,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'INCRA - Assentamentos Rurais (Maio/2021)',
+  title: '<img src="styles/legend/INCRAAssentRuraismaio2021_42.png" /> INCRA - Assentamentos Rurais (Maio/2021)',
+  visible: false, aliases: m42.aliases, images: m42.images, labels: m42.labels
+});
+
+/* Novas camadas - Outros Temas de Interesse (iniciam desmarcadas) */
+var m_cefir = gerarMeta(['IDE_IMOVEL','DENOMINACA','AREA_REGIS','QTD_MODFIS','MUNICIPIO','STATUS','NUMERO_CAR','area_m2','area_Ha']);
+m_cefir.aliases = {
+  IDE_IMOVEL: 'ID Imóvel',
+  DENOMINACA: 'Denominação',
+  AREA_REGIS: 'Área Registrada',
+  QTD_MODFIS: 'Módulos Fiscais',
+  MUNICIPIO: 'Município',
+  STATUS: 'Status',
+  NUMERO_CAR: 'Número CAR',
+  area_m2: 'Área (m²)',
+  area_Ha: 'Área (ha)'
+};
+var lyr_ImveisCEFIRINEMAAgo2026_16 = criarCamadaVetorial({
+  json: typeof json_ImveisCEFIRINEMAAgo2026_16 !== 'undefined' ? json_ImveisCEFIRINEMAAgo2026_16 : null,
+  style: style_ImveisCEFIRINEMAAgo2026_16,
+  popupTitle: 'Imóveis CEFIR/INEMA (Ago/2026)',
+  title: '<span style="display:inline-block;width:12px;height:12px;background:rgba(34,197,94,0.35);border:2px solid #15803d;vertical-align:middle;margin-right:4px;"></span> Imóveis CEFIR/INEMA (Ago/2026)',
+  visible: false,
+  aliases: m_cefir.aliases, images: m_cefir.images, labels: m_cefir.labels
+});
+
+var m_sicar = gerarMeta(['cod_imovel','mod_fiscal','num_area','ind_status','ind_tipo','des_condic','municipio','dat_criaca','dat_atuali','perímetro','área_m²','area_KM2']);
+m_sicar.aliases = {
+  cod_imovel: 'Código do Imóvel (CAR)',
+  mod_fiscal: 'Módulos Fiscais',
+  num_area: 'Área Declarada (ha)',
+  ind_status: 'Status',
+  ind_tipo: 'Tipo',
+  des_condic: 'Condição',
+  municipio: 'Município',
+  dat_criaca: 'Data Criação',
+  dat_atuali: 'Data Atualização',
+  'perímetro': 'Perímetro (m)',
+  'área_m²': 'Área (m²)',
+  area_KM2: 'Área (km²)'
+};
+var lyr_ImveisSICARLimitesAgo2026_17 = criarCamadaVetorial({
+  json: typeof json_ImveisSICARLimitesAgo2026_17 !== 'undefined' ? json_ImveisSICARLimitesAgo2026_17 : null,
+  style: style_ImveisSICARLimitesAgo2026_17,
+  popupTitle: 'Imóveis SICAR - Limites (Ago/2026)',
+  title: '<span style="display:inline-block;width:12px;height:12px;background:rgba(245,158,11,0.30);border:2px dashed #b45309;vertical-align:middle;margin-right:4px;"></span> Imóveis SICAR - Limites (Ago/2026)',
+  visible: false,
+  aliases: m_sicar.aliases, images: m_sicar.images, labels: m_sicar.labels
+});
+
+var m_sigef = gerarMeta(['nome_area','codigo_imo','parcela_co','situacao_i','status','registro_m','registro_d','rt','art','data_submi','data_aprov','area_KM2','area_m2']);
+m_sigef.aliases = {
+  nome_area: 'Nome da Área',
+  codigo_imo: 'Código Imóvel (SNCR)',
+  parcela_co: 'Código da Parcela',
+  situacao_i: 'Situação',
+  status: 'Status',
+  registro_m: 'Matrícula',
+  registro_d: 'Data Registro',
+  rt: 'Responsável Técnico',
+  art: 'ART',
+  data_submi: 'Data Submissão',
+  data_aprov: 'Data Aprovação',
+  area_KM2: 'Área (km²)',
+  area_m2: 'Área (m²)'
+};
+var lyr_ImveisSigefParticularINCRAAgo2026_18 = criarCamadaVetorial({
+  json: typeof json_ImveisSigefParticularINCRAAgo2026_18 !== 'undefined' ? json_ImveisSigefParticularINCRAAgo2026_18 : null,
+  style: style_ImveisSigefParticularINCRAAgo2026_18,
+  popupTitle: 'Imóveis SIGEF Particular/INCRA (Ago/2026)',
+  title: '<span style="display:inline-block;width:12px;height:12px;background:rgba(139,92,246,0.30);border:2px solid #7c3aed;vertical-align:middle;margin-right:4px;"></span> Imóveis SIGEF Particular/INCRA (Ago/2026)',
+  visible: false,
+  aliases: m_sigef.aliases, images: m_sigef.images, labels: m_sigef.labels
+});
+
+var m_pref = gerarMeta(['id','nome','tipo','bairro','distrito','base','fonte']);
+m_pref.aliases = {
+  id: 'ID',
+  nome: 'Nome',
+  tipo: 'Tipo',
+  bairro: 'Bairro',
+  distrito: 'Distrito',
+  base: 'Base',
+  fonte: 'Fonte'
+};
+var lyr_PontosdeRefernciadiversosCPP2023_32 = criarCamadaVetorial({
+  json: typeof json_PontosdeRefernciadiversosCPP2023_32 !== 'undefined' ? json_PontosdeRefernciadiversosCPP2023_32 : null,
+  style: style_PontosdeRefernciadiversosCPP2023_32,
+  popupTitle: 'Pontos de Referência Diversos (CPP/2023)',
+  title: '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;border:2px solid #ffffff;box-shadow:0 0 0 1px #991b1b;vertical-align:middle;margin-right:5px;"></span> Pontos de Referência Diversos (CPP/2023)',
+  visible: false,
+  aliases: m_pref.aliases, images: m_pref.images, labels: m_pref.labels
+});
+
+var m43 = gerarMeta(['LOC_Instal','NOM_LT_SAP','Nome_ANEEL','Entrada_Op','Tensao_Nom','Extenso_Km','BUFF_DIST']);
+var lyr_FaixadeDomnio_230KvCHESF2023_43 = criarCamadaVetorial({
+  json: json_FaixadeDomnio_230KvCHESF2023_43, style: style_FaixadeDomnio_230KvCHESF2023_43,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Faixa de Domínio 230 kV (CHESF/2023)',
+  title: '<img src="styles/legend/FaixadeDomnio_230KvCHESF2023_43.png" /> Faixa de Domínio 230 kV (CHESF/2023)',
+  visible: false, aliases: m43.aliases, images: m43.images, labels: m43.labels
+});
+
+var m44 = gerarMeta(['LOC_Instal','NOM_LT_SAP','Nome_ANEEL','Entrada_Op','Tensao_Nom','Extenso_Km','BUFF_DIST']);
+var lyr_FaixadeDomnio_69KvCHESF2023_44 = criarCamadaVetorial({
+  json: json_FaixadeDomnio_69KvCHESF2023_44, style: style_FaixadeDomnio_69KvCHESF2023_44,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Faixa de Domínio 69 kV (CHESF/2023)',
+  title: '<img src="styles/legend/FaixadeDomnio_69KvCHESF2023_44.png" /> Faixa de Domínio 69 kV (CHESF/2023)',
+  visible: false, aliases: m44.aliases, images: m44.images, labels: m44.labels
+});
+
+var m45 = gerarMeta(['Id','Name','Fonte','adaptacao','DISTRITO','fonte_nome','nome_2','categoria','LEGISLACAO','perímetro_ellip_m','área_ellip_m²'], ['adaptacao','fonte_nome']);
+var lyr_ZONEAMENTOUrbanstico_45 = criarCamadaVetorial({
+  json: json_ZONEAMENTOUrbanstico_45, style: style_ZONEAMENTOUrbanstico_45,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Zoneamento Urbanístico (PDDU-S 2023)',
+  title: 'Zoneamento Urbanístico<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_0.png" /> ZOUC<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_1.png" /> ZE<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_2.png" /> ZAICS<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_3.png" /> ZDC<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_4.png" /> ZOC<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_5.png" /> ZEIS<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_6.png" /> ZPIC<br /><img src="styles/legend/ZONEAMENTOUrbanstico_45_7.png" /> ZUE<br />',
+  visible: false, aliases: m45.aliases, images: m45.images, labels: m45.labels
+});
+
+var m46 = gerarMeta(['Id','Name','Fonte','DISTRITO','nome_2','perímetro','área_elli','Tipo','LEGISLACAO']);
+var lyr_ZEISeTIPOLOGIAS_46 = criarCamadaVetorial({
+  json: json_ZEISeTIPOLOGIAS_46, style: style_ZEISeTIPOLOGIAS_46,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'ZEIS e Tipologias',
+  title: 'ZEIS e Tipologias<br /><img src="styles/legend/ZEISeTIPOLOGIAS_46_0.png" /> ZEIS TIPO 1<br /><img src="styles/legend/ZEISeTIPOLOGIAS_46_1.png" /> ZEIS TIPO 2<br /><img src="styles/legend/ZEISeTIPOLOGIAS_46_2.png" /> ZEIS TIPO 3<br /><img src="styles/legend/ZEISeTIPOLOGIAS_46_3.png" /> ZEIS TIPO 4<br />',
+  visible: false, aliases: m46.aliases, images: m46.images, labels: m46.labels
+});
+
+var m47 = gerarMeta(['classe','id','Extensão','obs.','org.','Largura']);
+var lyr_CENTRALIDADESLinearesCeLin_47 = criarCamadaVetorial({
+  json: json_CENTRALIDADESLinearesCeLin_47, style: style_CENTRALIDADESLinearesCeLin_47,
+  maxResolution: 78.4125052263335, minResolution: 0.42006699228392946,
+  popupTitle: 'Centralidades Lineares (CeLin)',
+  title: '<img src="styles/legend/CENTRALIDADESLinearesCeLin_47.png" /> Centralidades Lineares (CeLin)',
+  visible: false, aliases: m47.aliases, images: m47.images, labels: m47.labels
+});
+
+var m48 = gerarMeta(['OBJECTID','Nome','Id','Area','categoria','perímetro_ellip_m','área_ellip_m²']);
+var lyr_MACROREAS_48 = criarCamadaVetorial({
+  json: json_MACROREAS_48, style: style_MACROREAS_48,
+  maxResolution: 78.4125052263335, minResolution: 1.4002233076130983,
+  popupTitle: 'Macroáreas (PDDU-S 2023)',
+  title: 'Macroáreas<br /><img src="styles/legend/MACROREAS_48_0.png" /> Costeira<br /><img src="styles/legend/MACROREAS_48_1.png" /> Estruturação Urbana<br /><img src="styles/legend/MACROREAS_48_2.png" /> Consolidação Urbana<br /><img src="styles/legend/MACROREAS_48_3.png" /> Expansão Urbana<br /><img src="styles/legend/MACROREAS_48_4.png" /> Desenvolvimento Rural Sustentável<br /><img src="styles/legend/MACROREAS_48_5.png" /> Valor Ambiental e Cultural<br /><img src="styles/legend/MACROREAS_48_6.png" /> Estruturação Metropolitana<br />',
+  visible: false, aliases: m48.aliases, images: m48.images, labels: m48.labels
+});
+
+var m49 = gerarMeta(['Name','layer','perímetro_ellip_m','área_ellip_m²','perímetro_ellip_Km','área_ellip_Km²'], ['perímetro_ellip_m','perímetro_ellip_Km']);
+var lyr_MACROZONAIndustrial_49 = criarCamadaVetorial({
+  json: json_MACROZONAIndustrial_49, style: style_MACROZONAIndustrial_49,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Macrozona Industrial',
+  title: '<img src="styles/legend/MACROZONAIndustrial_49.png" /> Macrozona Industrial',
+  visible: false, aliases: m49.aliases, images: m49.images, labels: m49.labels
+});
+
+var m50 = gerarMeta(['Id','layer']);
+var lyr_MACROZONAUrbanaPermetroUrbano_50 = criarCamadaVetorial({
+  json: json_MACROZONAUrbanaPermetroUrbano_50, style: style_MACROZONAUrbanaPermetroUrbano_50,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Macrozona Urbana (Perímetro Urbano)',
+  title: '<img src="styles/legend/MACROZONAUrbanaPermetroUrbano_50.png" /> Macrozona Urbana (Perímetro Urbano)',
+  visible: false, aliases: m50.aliases, images: m50.images, labels: m50.labels
+});
+
+var m51 = gerarMeta(['LOCAL','TIPOLOGIA','GRAU_RISCO','GRAU_VULNE','DESCRICAO','SUG_INTERV','NUM_EDIF','NUM_PESS','NUM_SETOR','DATA_SETOR']);
+var lyr_REASdeRiscosSGBCPRM2022_51 = criarCamadaVetorial({
+  json: json_REASdeRiscosSGBCPRM2022_51, style: style_REASdeRiscosSGBCPRM2022_51,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Áreas de Risco (SGB/CPRM, 2022)',
+  title: 'Áreas de Risco (SGB/CPRM, 2022)<br /><img src="styles/legend/REASdeRiscosSGBCPRM2022_51_0.png" /> Deslizamento<br /><img src="styles/legend/REASdeRiscosSGBCPRM2022_51_1.png" /> Erosão<br /><img src="styles/legend/REASdeRiscosSGBCPRM2022_51_2.png" /> Inundação<br />',
+  visible: false, aliases: m51.aliases, images: m51.images, labels: m51.labels
+});
+
+var m52 = gerarMeta(['LOC_Instal','NOM_LT_SAP','Nome_ANEEL','Entrada_Op','Tensao_Nom','Extenso_Km']);
+var lyr_Linha_BDIT_69KVCHESF2023_52 = criarCamadaVetorial({
+  json: json_Linha_BDIT_69KVCHESF2023_52, style: style_Linha_BDIT_69KVCHESF2023_52,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Linha BDIT 69 kV (CHESF/2023)',
+  title: '<img src="styles/legend/Linha_BDIT_69KVCHESF2023_52.png" /> Linha BDIT 69 kV (CHESF/2023)',
+  visible: false, aliases: m52.aliases, images: m52.images, labels: m52.labels
+});
+
+var m53 = gerarMeta(['Nome','Tensao','extensao','ano','fontedata','categoria']);
+var lyr_LinhasdeAltaTenso230KVMapBiomas_53 = criarCamadaVetorial({
+  json: json_LinhasdeAltaTenso230KVMapBiomas_53, style: style_LinhasdeAltaTenso230KVMapBiomas_53,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Linhas de Alta Tensão 230 kV (MapBiomas)',
+  title: '<img src="styles/legend/LinhasdeAltaTenso230KVMapBiomas_53.png" /> Linhas de Alta Tensão 230 kV (MapBiomas)',
+  visible: false, aliases: m53.aliases, images: m53.images, labels: m53.labels
+});
+
+var m54 = gerarMeta(['id','layer','bairro','distrito','Obs','extensao','org.']);
+var lyr_AcessosPblicosspraiaslinha_54 = criarCamadaVetorial({
+  json: json_AcessosPblicosspraiaslinha_54, style: style_AcessosPblicosspraiaslinha_54,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Acessos Públicos às Praias (Linha)',
+  title: '<img src="styles/legend/AcessosPblicosspraiaslinha_54.png" /> Acessos Públicos às Praias (Linha)',
+  visible: false, aliases: m54.aliases, images: m54.images, labels: m54.labels
+});
+
+var m55 = gerarMeta(['Id','Local','Situação','Obs','org']);
+var lyr_AcessosPblicosspraiasponto_55 = criarCamadaVetorial({
+  json: json_AcessosPblicosspraiasponto_55, style: style_AcessosPblicosspraiasponto_55,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Acessos Públicos às Praias (Ponto)',
+  title: 'Acessos Públicos às Praias (Ponto)<br /><img src="styles/legend/AcessosPblicosspraiasponto_55_0.png" /> Aberto ao público<br />',
+  visible: false, aliases: m55.aliases, images: m55.images, labels: m55.labels
+});
+
+var m56 = gerarMeta(['OBJECTID']);
+var lyr_LigacaoCascalheiraCetrelprojetofuturo_56 = criarCamadaVetorial({
+  json: json_LigacaoCascalheiraCetrelprojetofuturo_56, style: style_LigacaoCascalheiraCetrelprojetofuturo_56,
+  maxResolution: 70.0111653806549, minResolution: 0.5600893230452393,
+  popupTitle: 'Ligação Cascalheira–Cetrel (Projeto Futuro)',
+  title: '<img src="styles/legend/LigacaoCascalheiraCetrelprojetofuturo_56.png" /> Ligação Cascalheira–Cetrel (Projeto Futuro)',
+  visible: false, aliases: m56.aliases, images: m56.images, labels: m56.labels
+});
+
+var m57 = gerarMeta(['Name','Codigo_SRE','UF','Rodovia','Local_Iní','Km_Inicial','Km_Final','Extensão','Situação','Descriçã','Status']);
+var lyr_VIASEXPRESSAS_57 = criarCamadaVetorial({
+  json: json_VIASEXPRESSAS_57, style: style_VIASEXPRESSAS_57,
+  maxResolution: 84.0133984567859, minResolution: 1.4002233076130983,
+  popupTitle: 'Vias Expressas',
+  title: '<img src="styles/legend/VIASEXPRESSAS_57.png" /> Vias Expressas',
+  visible: false, aliases: m57.aliases, images: m57.images, labels: m57.labels
+});
+
+var m59 = gerarMeta(['id','nome','nomeabrev','codtrechof','tipotrecho','bitola','jurisdicao','concession','operaciona','situacaofi']);
+var lyr_LinhaFrreaFCA_59 = criarCamadaVetorial({
+  json: json_LinhaFrreaFCA_59, style: style_LinhaFrreaFCA_59,
+  maxResolution: 56.00893230452392, minResolution: 0.5600893230452393,
+  popupTitle: 'Linha Férrea (FCA)',
+  title: '<img src="styles/legend/LinhaFrreaFCA_59.png" /> Linha Férrea (FCA)',
+  visible: false, aliases: m59.aliases, images: m59.images, labels: m59.labels
+});
+
+var m60 = gerarMeta(['Name','Codigo SRE','UF','Rodovia','Local Iní','Km Inicial','Km Final','Extensão','Situação','Descriçã','Status']);
+var lyr_EixosRodEstSEINFRABa2021_60 = criarCamadaVetorial({
+  json: json_EixosRodEstSEINFRABa2021_60, style: style_EixosRodEstSEINFRABa2021_60,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Eixos Rodovias Estaduais (SEINFRA-BA/2021)',
+  title: '<img src="styles/legend/EixosRodEstSEINFRABa2021_60.png" /> Eixos Rodovias Estaduais (SEINFRA-BA/2021)',
+  visible: false, aliases: m60.aliases, images: m60.images, labels: m60.labels
+});
+
+var m61 = gerarMeta(['id','Layer','Numero','Rodovia','Gestao','Bairro','Distrito']);
+var lyr_PassarelasemRodovias_61 = criarCamadaVetorial({
+  json: json_PassarelasemRodovias_61, style: style_PassarelasemRodovias_61,
+  popupTitle: 'Passarelas em Rodovias',
+  title: '<img src="styles/legend/PassarelasemRodovias_61.png" /> Passarelas em Rodovias',
+  visible: false, aliases: m61.aliases, images: m61.images, labels: m61.labels
+});
+
+var m62 = gerarMeta(['id','nome','tipo','bairro','distrito','base','fonte']);
+var lyr_Localidadesdiversas2023_62 = criarCamadaVetorial({
+  json: json_Localidadesdiversas2023_62, style: style_Localidadesdiversas2023_62,
+  maxResolution: 78.4125052263335, minResolution: 1.1201786460904786,
+  popupTitle: 'Localidades Diversas (2023)',
+  title: '<img src="styles/legend/Localidadesdiversas2023_62.png" /> Localidades Diversas (2023)',
+  visible: false, aliases: m62.aliases, images: m62.images, labels: m62.labels
+});
+
+var m63 = gerarMeta(['id','nm_bairro','cod_bairro','distrito','situação','bairros','rotulos','area_km2','area_ha','perimet_km','Est_Pop22','Densidade'], ['cod_bairro','situação','perimet_km','Est_Pop22','Densidade']);
+var lyr_Bairros2022Endereamentovigente_63 = criarCamadaVetorial({
+  json: json_Bairros2022Endereamentovigente_63, style: style_Bairros2022Endereamentovigente_63,
+  maxResolution: 70.0111653806549, minResolution: 1.1201786460904786,
+  popupTitle: 'Bairros 2022 (Endereçamento Vigente)',
+  title: '<img src="styles/legend/Bairros2022Endereamentovigente_63.png" /> Bairros 2022 (Endereçamento Vigente)',
+  visible: false, aliases: m63.aliases, images: m63.images, labels: m63.labels
+});
+
+/* Base de Logradouros atualizada (Dez/2026) */
+var m64 = gerarMeta(['id','codlog_','logradour_','parcelame_','bairro_','distrito_','cep_','obs_1','obs_2','obs_3.3','webmap','class.2','compriment','MAPA'], ['obs_3.3','class.2']);
+m64.aliases = {
+  id: 'ID', codlog_: 'Cód. Logradouro', logradour_: 'Logradouro', parcelame_: 'Parcelamento',
+  bairro_: 'Bairro', distrito_: 'Distrito', cep_: 'CEP', obs_1: 'Situação CEP',
+  obs_2: 'Normativa / Origem', webmap: 'Classe Webmap',
+  compriment: 'Comprimento (m)', MAPA: 'Hierarquia Viária'
+};
+var lyr_LogradourosOficializadoseouCepeadosDez2026_25 = criarCamadaVetorial({
+  json: json_LogradourosOficializadoseouCepeadosDez2026_25,
+  style: style_Base_Logradouros_Hierarquizao_64,
+  maxResolution: 78.4125052263335, minResolution: 0.5600893230452393,
+  popupTitle: 'Logradouros Oficializados / Cepeados (Dez/2026)',
+  title: 'Logradouros Oficializados / Cepeados (Dez/2026)<br /><img src="styles/legend/Base_Logradouros_Hierarquizao_64_0.png" /> Via expressa<br /><img src="styles/legend/Base_Logradouros_Hierarquizao_64_1.png" /> Sistema viário urbano principal<br /><img src="styles/legend/Base_Logradouros_Hierarquizao_64_2.png" /> Sistema viário urbano complementar<br /><img src="styles/legend/Base_Logradouros_Hierarquizao_64_3.png" /> Outras vias<br /><img src="styles/legend/Base_Logradouros_Hierarquizao_64_4.png" /> Estradas e vias rurais<br />',
+  visible: false, aliases: m64.aliases, images: m64.images, labels: m64.labels
+});
+
+var m65 = gerarMeta(['CD_MUN','NM_MUN','SIGLA_UF','AREA_KM2','Est_P_2021','Dens_2021','Pop_2010','Dom_2010','Dens_2010','IDH-m_2010'], ['Est_P_2021','Dens_2021','Pop_2010','Dom_2010','Dens_2010','IDH-m_2010']);
+var lyr_LimitesMunicipaisIBGE_65 = criarCamadaVetorial({
+  json: json_LimitesMunicipaisIBGE_65, style: style_LimitesMunicipaisIBGE_65,
+  maxResolution: 140.0223307613098, minResolution: 42.00669922839295,
+  popupTitle: 'Limites Municipais (IBGE)',
+  title: '<img src="styles/legend/LimitesMunicipaisIBGE_65.png" /> Limites Municipais (IBGE)',
+  visible: false, aliases: m65.aliases, images: m65.images, labels: m65.labels
+});
+
+/* ÚNICA CAMADA TEMÁTICA ATIVADA POR PADRÃO */
+var m66 = gerarMeta(['CD_MUN','NM_MUN','SIGLA_UF','AREA_KM2']);
+var lyr_LimitesMunicpiosRMSIBGE_66 = criarCamadaVetorial({
+  json: json_LimitesMunicpiosRMSIBGE_66, style: style_LimitesMunicpiosRMSIBGE_66,
+  popupTitle: 'Limites Municípios / RMS (IBGE)',
+  title: '<img src="styles/legend/LimitesMunicpiosRMSIBGE_66.png" /> Limites Municípios / RMS (IBGE)',
+  visible: true, aliases: m66.aliases, images: m66.images, labels: m66.labels
+});
+
+var m67 = gerarMeta(['id','cd_mun','cd_dist','nm_dist','Perímetro','Área','percentual','cg_majorit','cb_heigh'], ['cg_majorit','cb_heigh']);
+var lyr_DistritosMunicipaisIBGE_67 = criarCamadaVetorial({
+  json: json_DistritosMunicipaisIBGE_67, style: style_DistritosMunicipaisIBGE_67,
+  maxResolution: 84.0133984567859, minResolution: 1.4002233076130983,
+  popupTitle: 'Distritos Municipais (IBGE)',
+  title: '<img src="styles/legend/DistritosMunicipaisIBGE_67.png" /> Distritos Municipais (IBGE)',
+  visible: false, aliases: m67.aliases, images: m67.images, labels: m67.labels
+});
+lyr_DistritosMunicipaisIBGE_67.on('precompose', function (evt) {
+  evt.context.globalCompositeOperation = 'normal';
+});
+
+/* ==========================================================================
+   4. GRUPOS TEMÁTICOS
+   ========================================================================== */
+var grp_BaseMaps = new ol.layer.Group({
+  title: 'Mapas Base',
+  layers: [
+    lyr_GoogleHybrid,
+    lyr_GoogleSatellite_3,
+    lyr_EsriImagery,
+    lyr_Ortofoto2017_GeoMais,
+    lyr_Ortofoto2022_GeoMais,
+    lyr_OSMStandard_2,
+    lyr_EsriStreetMap,
+    lyr_GoogleTraffic,
+    lyr_WazeWorld_1,
+    lyr_GoogleTerrain,
+    lyr_OpenTopoMap_0,
+    lyr_EsriTopoMap
+  ]
+});
+
+var grp_Rotulos = new ol.layer.Group({
+  title: 'Rótulos de Referência',
+  layers: [
+    lyr_EsriBoundariesandPlaces_4,
+    lyr_GoogleLabels_5
+  ]
+});
+
+var grp_BaseTerritorial = new ol.layer.Group({
+  title: 'Base Territorial, Viária e Endereçamento',
+  layers: [
+    lyr_LimitesMunicpiosRMSIBGE_66,
+    lyr_LimitesMunicipaisIBGE_65,
+    lyr_DistritosMunicipaisIBGE_67,
+    lyr_Bairros2022Endereamentovigente_63,
+    lyr_Localidadesdiversas2023_62,
+    lyr_LogradourosOficializadoseouCepeadosDez2026_25,
+    lyr_EixosRodEstSEINFRABa2021_60,
+    lyr_PassarelasemRodovias_61,
+    lyr_LinhaFrreaFCA_59
+  ]
+});
+
+var grp_PDDUS = new ol.layer.Group({
+  title: 'Informações PDDU-S 2023 e Infraestrutura',
+  layers: [
+    lyr_ZONEAMENTOUrbanstico_45,
+    lyr_ZEISeTIPOLOGIAS_46,
+    lyr_CENTRALIDADESLinearesCeLin_47,
+    lyr_MACROREAS_48,
+    lyr_MACROZONAIndustrial_49,
+    lyr_MACROZONAUrbanaPermetroUrbano_50,
+    lyr_REASdeRiscosSGBCPRM2022_51,
+    lyr_VIASEXPRESSAS_57,
+    lyr_LigacaoCascalheiraCetrelprojetofuturo_56,
+    lyr_AcessosPblicosspraiaslinha_54,
+    lyr_AcessosPblicosspraiasponto_55,
+    lyr_FaixadeDomnio_230KvCHESF2023_43,
+    lyr_FaixadeDomnio_69KvCHESF2023_44,
+    lyr_Linha_BDIT_69KVCHESF2023_52,
+    lyr_LinhasdeAltaTenso230KVMapBiomas_53
+  ]
+});
+
+var grp_Ambiental = new ol.layer.Group({
+  title: 'Gestão Ambiental e Recursos Hídricos',
+  layers: [
+    lyr_APAsEstaduaisINEMAGEOBAHIA2024_31,
+    lyr_APAJoanesIpitanganovaDec223632023_30,
+    lyr_APAJoanesIpitangaInema2020_29,
+    lyr_APARioCapivaraInema2001_28,
+    lyr_APALdeGuarajubaInema2015_27,
+    lyr_ParqueNaturaldasDunasAbranteseJau2022_33,
+    lyr_RPPNdasDunasPortIBAMA172004_32,
+    lyr_PqEcolgicoAldeiaHippieDec70502019_41,
+    lyr_HortoFlorestalMunicipal_26,
+    lyr_Anel_FlorestaldoPoloSDEBA_25,
+    lyr_Parques_urbanosPDDUSS_39,
+    lyr_ParquesLinearesPDDUSS_38,
+    lyr_CorrEcolOrlaMartimaPDDUSS_34,
+    lyr_CorrEcoldaZonadaCostaPDDUSS_37,
+    lyr_CorrEcoBaciaparnamirimPDDUSS_36,
+    lyr_Faixa_90m_estudosombreamentoPDDUSS_35,
+    lyr_APRHJoanesJacuipeePojucaPDDUSS_17,
+    lyr_Area_Protecao_Barragem_SHPDDUSS_16,
+    lyr_reasmidasVeredasPMSBCamaari_18,
+    lyr_CorposHdricosdiversosSEDUR2023_24,
+    lyr_Massa_DaguaConder2010_23,
+    lyr_Trecho_Massa_DaguaConder2010_22,
+    lyr_RiosPerenesSEIBa25k_21,
+    lyr_RiosPerenesPMSBeConder2010_20,
+    lyr_RiosIntermitentesPMSBeConder2010_19
+  ]
+});
+
+var grp_Industriais = new ol.layer.Group({
+  title: 'Áreas Industriais Selecionadas',
+  layers: [
+    lyr_PICPoligonaldeampliacaoSDEBAHIA_10,
+    lyr_COPEC_poligonaloperacionalantigaSUDICBa_11,
+    lyr_OutrasreasIndustriaisEstadual_12,
+    lyr_OutrasreasindustriaisIniciativaPrivada_13,
+    lyr_reasIndustriaisMunicipal_14
+  ]
+});
+
+var grp_Outros = new ol.layer.Group({
+  title: 'Outros Temas de Interesse',
+  layers: [
+    lyr_ImveisCEFIRINEMAAgo2026_16,
+    lyr_ImveisSICARLimitesAgo2026_17,
+    lyr_ImveisSigefParticularINCRAAgo2026_18,
+    lyr_INCRAAssentRuraismaio2021_42,
+    lyr_AerodrmoscadastradosCOMAER2024_8,
+    lyr_StiosarqueolgicosIPHAN_7,
+    lyr_LinhsEmissrioCETREL2021_6,
+    lyr_PontosdeRefernciadiversosCPP2023_32
+  ]
+});
+
+var layersList = [
+  grp_BaseMaps,
+  grp_Rotulos,
+  grp_Outros,
+  grp_Industriais,
+  grp_Ambiental,
+  grp_PDDUS,
+  grp_BaseTerritorial
+];
